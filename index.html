@@ -68,6 +68,9 @@
   <!-- Toast Container -->
   <div id="toast-container" class="fixed bottom-4 right-4 z-[100] flex flex-col gap-2 no-print"></div>
 
+  <!-- Hidden File Input for Backup Import -->
+  <input type="file" id="import-backup-input" accept=".json,application/json" class="hidden" />
+
   <!-- ==================== 1. LOGIN SCREEN ==================== -->
   <div id="login-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-indigo-950 via-slate-900 to-indigo-900">
     <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden border border-indigo-200/20">
@@ -166,7 +169,7 @@
 
           <!-- Compact Account & Logout -->
           <div class="flex items-center gap-1.5">
-            <button type="button" id="open-user-modal-btn" title="Account &amp; Staff Users"
+            <button type="button" id="open-user-modal-btn" title="Account, UPI ID &amp; Staff Users"
               class="px-2.5 py-2 rounded-xl text-xs font-semibold text-indigo-200 hover:text-amber-400 hover:bg-white/10 transition flex items-center gap-1.5">
               <i class="fa-solid fa-user-gear"></i>
               <span id="logged-user-label" class="hidden sm:inline">Admin</span>
@@ -400,7 +403,7 @@
         <!-- Events Table -->
         <div id="events-table-wrap" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
           <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-sm min-w-[920px]">
+            <table class="w-full text-left border-collapse text-sm min-w-[960px]">
               <thead>
                 <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                   <th class="py-3.5 px-4">Invoice No</th>
@@ -433,7 +436,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 class="text-xl sm:text-2xl font-extrabold text-indigo-950">Dues &amp; Pending Installments</h2>
-            <p class="text-sm text-slate-500">Clients with pending balance. Record installment payments in one click.</p>
+            <p class="text-sm text-slate-500">Clients with pending balance. Record installment payments or show UPI QR in one click.</p>
           </div>
           <div class="px-4 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-sm font-extrabold">
             Total Pending Dues: <span id="dues-grand-total">₹0</span>
@@ -442,7 +445,7 @@
 
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
           <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-sm min-w-[720px]">
+            <table class="w-full text-left border-collapse text-sm min-w-[740px]">
               <thead>
                 <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase">
                   <th class="py-3.5 px-4">Invoice / Client</th>
@@ -460,16 +463,22 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 4: REPORTS (MONTHLY REPORTS) ==================== -->
+      <!-- ==================== TAB 4: REPORTS (MONTHLY REPORTS + BACKUP) ==================== -->
       <section id="tab-reports" class="tab-content hidden tab-fade space-y-6">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div>
-            <h2 class="text-xl sm:text-2xl font-extrabold text-indigo-950">Monthly Reports</h2>
-            <p class="text-sm text-slate-500">Revenue summary, Cash vs PhonePe collection, and installment log.</p>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-indigo-950">Monthly Reports &amp; Backup</h2>
+            <p class="text-sm text-slate-500">Revenue summary, Cash vs PhonePe collection, installment log, and JSON backup.</p>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
             <input id="report-month" type="month" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold outline-none focus:ring-2 focus:ring-amber-500" />
             <button type="button" id="report-all-btn" class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700">All Months</button>
+            <button type="button" id="export-backup-btn" class="px-3 py-2 rounded-xl bg-indigo-950 hover:bg-indigo-900 text-amber-400 text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+              <i class="fa-solid fa-download"></i><span>Export JSON Backup</span>
+            </button>
+            <button type="button" id="import-backup-btn" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+              <i class="fa-solid fa-upload"></i><span>Import Backup</span>
+            </button>
           </div>
         </div>
 
@@ -526,19 +535,36 @@
     </main>
   </div>
 
-  <!-- ==================== 3. ACCOUNT / STAFF USERS MODAL ==================== -->
+  <!-- ==================== 3. ACCOUNT, UPI ID & STAFF USERS MODAL ==================== -->
   <div id="user-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/65 backdrop-blur-sm no-print">
     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
       <div class="p-5 bg-indigo-950 text-white flex items-center justify-between">
         <div>
-          <h3 class="text-base font-extrabold">Account &amp; Staff Users</h3>
-          <p class="text-xs text-amber-400">Change password or add staff accounts</p>
+          <h3 class="text-base font-extrabold">Account, UPI &amp; Staff Users</h3>
+          <p class="text-xs text-amber-400">Configure UPI QR ID or manage staff accounts</p>
         </div>
         <button type="button" onclick="closeUserModal()" class="w-8 h-8 rounded-lg hover:bg-white/10 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
       </div>
 
       <div class="p-5 space-y-5 max-h-[80vh] overflow-y-auto">
-        <form id="user-save-form" class="space-y-3">
+        <!-- UPI Settings Section -->
+        <form id="upi-save-form" class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200 space-y-2.5">
+          <div class="flex items-center gap-2 text-xs font-extrabold text-indigo-950 uppercase">
+            <i class="fa-solid fa-qrcode text-amber-600"></i>
+            <span>Studio UPI Payment Settings</span>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">UPI ID (PhonePe / GPay / Paytm)</label>
+            <input id="setting-upi-id" type="text" placeholder="e.g. srivarsha@ybl" class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-white text-sm outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+          <button type="submit" class="w-full py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-indigo-950 text-xs font-extrabold transition">
+            Save UPI ID
+          </button>
+        </form>
+
+        <!-- Staff Users Form -->
+        <form id="user-save-form" class="space-y-3 pt-2 border-t border-slate-200">
+          <h4 class="text-[11px] font-bold text-indigo-950 uppercase">Add / Update User</h4>
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Username *</label>
@@ -653,7 +679,34 @@
     </div>
   </div>
 
-  <!-- ==================== 5. PRINTABLE A4 INVOICE MODAL ==================== -->
+  <!-- ==================== 5. QUICK UPI QR MODAL ==================== -->
+  <div id="qr-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/70 backdrop-blur-sm no-print">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden text-center">
+      <div class="p-4 bg-indigo-950 text-white flex items-center justify-between">
+        <div class="text-left">
+          <h3 class="text-sm font-extrabold">Scan to Pay (UPI)</h3>
+          <p id="qr-modal-sub" class="text-[11px] text-amber-400">SVDE-2026-001</p>
+        </div>
+        <button type="button" onclick="closeQrModal()" class="w-8 h-8 rounded-lg hover:bg-white/10 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="p-6 space-y-4">
+        <div>
+          <p id="qr-modal-client" class="font-extrabold text-slate-900 text-base">-</p>
+          <p id="qr-modal-amount" class="text-2xl font-extrabold text-emerald-700 mt-1">₹0</p>
+        </div>
+        <div class="w-52 h-52 mx-auto p-2.5 bg-white rounded-2xl border-2 border-indigo-100 shadow-inner flex items-center justify-center">
+          <img id="qr-modal-img" src="" alt="UPI QR Code" class="w-full h-full object-contain rounded-lg" />
+        </div>
+        <p class="text-xs font-mono text-slate-500 bg-slate-100 py-1.5 px-3 rounded-lg inline-block">
+          UPI: <span id="qr-modal-upi" class="font-bold text-slate-800"></span>
+        </p>
+        <p class="text-[11px] text-slate-400">Supports PhonePe, Google Pay, Paytm &amp; BHIM</p>
+        <button type="button" onclick="closeQrModal()" class="w-full py-2.5 rounded-xl bg-indigo-950 hover:bg-indigo-900 text-amber-400 text-xs font-extrabold transition">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 6. PRINTABLE A4 INVOICE MODAL ==================== -->
   <div id="print-modal-overlay" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/75 backdrop-blur-sm p-4 sm:p-6">
     <div class="max-w-3xl mx-auto">
       <div class="flex items-center justify-between mb-3 no-print">
@@ -705,8 +758,19 @@
           </table>
         </div>
 
-        <div class="flex justify-end border-t border-slate-200 pt-4">
-          <div class="w-full sm:w-72 space-y-1.5 text-sm">
+        <div class="flex flex-col sm:flex-row justify-between items-start gap-6 border-t border-slate-200 pt-4">
+          <!-- UPI QR Code on Print Invoice -->
+          <div id="inv-qr-wrap" class="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <img id="inv-qr-img" src="" alt="UPI QR" class="w-24 h-24 rounded-lg border border-slate-200 bg-white p-1" />
+            <div class="text-xs">
+              <p class="font-extrabold text-indigo-950 uppercase tracking-wider text-[10px]">Scan &amp; Pay Balance</p>
+              <p id="inv-qr-amt" class="text-sm font-extrabold text-emerald-700 mt-0.5">₹0</p>
+              <p id="inv-qr-upi" class="text-[11px] font-mono text-slate-600 mt-0.5"></p>
+              <p class="text-[10px] text-slate-400 mt-0.5">PhonePe / GPay / Paytm</p>
+            </div>
+          </div>
+
+          <div class="w-full sm:w-72 space-y-1.5 text-sm ml-auto">
             <div class="flex justify-between text-slate-600"><span>Subtotal:</span><span id="inv-subtotal" class="font-semibold">₹0</span></div>
             <div class="flex justify-between text-slate-600"><span>Discount:</span><span id="inv-discount" class="font-semibold">- ₹0</span></div>
             <div class="flex justify-between text-base font-extrabold text-indigo-950 border-t border-slate-300 pt-2"><span>Grand Total:</span><span id="inv-total">₹0</span></div>
@@ -744,7 +808,7 @@
     </div>
   </div>
 
-  <!-- ==================== 6. DELETE CONFIRM MODAL ==================== -->
+  <!-- ==================== 7. DELETE CONFIRM MODAL ==================== -->
   <div id="delete-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm no-print">
     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6 text-center">
       <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-3"><i class="fa-solid fa-trash-can text-xl"></i></div>
@@ -781,9 +845,11 @@
     }
 
     const STUDIO_NAME = 'Sri Varsha Digital Events';
+    const DEFAULT_UPI_ID = 'srivarshadigitalevents@ybl';
     const K_EVENTS = 'svde_photo_orders_v4';
     const K_USERS = 'svde_users_cache_v4';
     const K_AUTH = 'svde_auth_session_v4';
+    const K_UPI = 'svde_upi_id_v4';
 
     // Hardcoded silent Supabase credentials
     const SUPABASE_URL = 'https://iilrbznicvlojepfcovs.supabase.co';
@@ -803,6 +869,20 @@
       { name: 'Karizma Album (40 Sheets)', rate: 12000 },
       { name: 'Drone Coverage', rate: 8000 }
     ];
+
+    // ==================== UPI QR HELPER ====================
+    function getUpiId() {
+      return localStorage.getItem(K_UPI) || DEFAULT_UPI_ID;
+    }
+
+    function buildUpiQrUrl(amount, note) {
+      const upiId = getUpiId();
+      const amt = Math.max(0, Math.round(Number(amount) || 0));
+      let upiUri = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(STUDIO_NAME)}&cu=INR`;
+      if (amt > 0) upiUri += `&am=${amt}`;
+      if (note) upiUri += `&tn=${encodeURIComponent(note)}`;
+      return `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=6&data=${encodeURIComponent(upiUri)}`;
+    }
 
     // ==================== APP STATE ====================
     let sbClient = null;
@@ -866,7 +946,6 @@
         console.error('Error reading local users:', e);
         users = [...DEFAULT_USERS];
       }
-      // Guarantee default admin always exists locally if list is empty
       if (!users.some(u => String(u.username).toLowerCase() === 'admin')) {
         users.unshift({ ...DEFAULT_USERS[0] });
       }
@@ -961,7 +1040,6 @@
           return;
         }
         if (Array.isArray(data) && data.length > 0) {
-          // Merge remote users with local cache so local admin/new staff aren't lost
           const merged = [...users];
           data.forEach(ru => {
             const idx = merged.findIndex(lu => String(lu.username).toLowerCase() === String(ru.username).toLowerCase());
@@ -1046,6 +1124,109 @@
       }
     }
 
+    // ==================== EXPORT / IMPORT JSON BACKUP ====================
+    document.getElementById('export-backup-btn').addEventListener('click', () => {
+      const backup = {
+        app: STUDIO_NAME,
+        version: 'v4',
+        exportedAt: new Date().toISOString(),
+        upiId: getUpiId(),
+        events: events,
+        users: users
+      };
+      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `svde-backup-${todayISO()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('JSON Backup downloaded!');
+    });
+
+    document.getElementById('import-backup-btn').addEventListener('click', () => {
+      document.getElementById('import-backup-input').click();
+    });
+
+    document.getElementById('import-backup-input').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          const importedEvents = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.events) ? parsed.events : null);
+          if (!importedEvents) {
+            return showToast('Invalid backup JSON file.', 'error');
+          }
+          if (!confirm(`Import ${importedEvents.length} event(s)? Existing matching IDs will be updated.`)) return;
+
+          if (parsed.upiId) {
+            localStorage.setItem(K_UPI, String(parsed.upiId).trim());
+          }
+          if (Array.isArray(parsed.users) && parsed.users.length > 0) {
+            parsed.users.forEach(ru => {
+              const idx = users.findIndex(lu => String(lu.username).toLowerCase() === String(ru.username).toLowerCase());
+              if (idx !== -1) users[idx] = ru;
+              else users.push(ru);
+            });
+            saveLocalUsers();
+          }
+
+          importedEvents.forEach(imp => {
+            if (!imp || !imp.id) return;
+            const idx = events.findIndex(x => x.id === imp.id);
+            if (idx !== -1) events[idx] = imp;
+            else events.push(imp);
+          });
+          saveLocalEvents();
+
+          if (sbClient) {
+            try {
+              const rows = importedEvents.filter(x => x && x.id).map(eventToRow);
+              if (rows.length > 0) {
+                const { error } = await sbClient.from('svde_photo_orders').upsert(rows, { onConflict: 'id' });
+                if (error) console.error('Supabase bulk import error:', error);
+              }
+            } catch (err) {
+              console.error('Supabase bulk import exception:', err);
+            }
+          }
+
+          renderEvents();
+          renderDues();
+          renderReports();
+          showToast(`Successfully imported ${importedEvents.length} event(s)!`);
+        } catch (err) {
+          console.error('Import parse error:', err);
+          showToast('Failed to read JSON file.', 'error');
+        } finally {
+          e.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    // ==================== QUICK UPI QR MODAL ====================
+    function openQrModal(id) {
+      const o = events.find(x => x.id === id);
+      if (!o) return;
+      const t = calcTotals(o);
+      const amtToPay = t.balance > 0 ? t.balance : t.total;
+      document.getElementById('qr-modal-sub').textContent = `${o.id} • ${o.eventType}`;
+      document.getElementById('qr-modal-client').textContent = o.customerName;
+      document.getElementById('qr-modal-amount').textContent = fmtINR(amtToPay);
+      document.getElementById('qr-modal-upi').textContent = getUpiId();
+      document.getElementById('qr-modal-img').src = buildUpiQrUrl(amtToPay, `Invoice ${o.id}`);
+      document.getElementById('qr-modal').classList.remove('hidden');
+    }
+
+    function closeQrModal() {
+      document.getElementById('qr-modal').classList.add('hidden');
+    }
+
     // ==================== BULLETPROOF AUTH ====================
     function showDashboard() {
       document.getElementById('login-screen').classList.add('hidden');
@@ -1068,7 +1249,6 @@
       } else {
         document.getElementById('login-screen').classList.remove('hidden');
         document.getElementById('main-app').classList.add('hidden');
-        // Silent background user refresh
         if (sbClient) syncFetchUsers();
       }
     }
@@ -1087,12 +1267,10 @@
       const errEl = document.getElementById('login-error');
       errEl.classList.add('hidden');
 
-      // 1. Check local users FIRST for instantaneous guaranteed login
       let matchedUser = users.find(
         x => String(x.username).toLowerCase() === u.toLowerCase() && String(x.password) === p
       );
 
-      // 2. If not found locally, try Supabase svde_users silently
       if (!matchedUser && sbClient) {
         try {
           const { data, error } = await sbClient
@@ -1104,7 +1282,6 @@
             console.error('Supabase login query error:', error);
           } else if (data && String(data.password) === p) {
             matchedUser = data;
-            // Cache remotely verified user locally
             const idx = users.findIndex(x => String(x.username).toLowerCase() === String(data.username).toLowerCase());
             if (idx !== -1) users[idx] = data;
             else users.push(data);
@@ -1165,8 +1342,9 @@
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
 
-    // ==================== USER / STAFF MODAL ====================
+    // ==================== USER / UPI MODAL ====================
     function openUserModal() {
+      document.getElementById('setting-upi-id').value = getUpiId();
       renderUsersList();
       document.getElementById('user-modal').classList.remove('hidden');
     }
@@ -1176,6 +1354,14 @@
     }
 
     document.getElementById('open-user-modal-btn').addEventListener('click', openUserModal);
+
+    document.getElementById('upi-save-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = document.getElementById('setting-upi-id').value.trim();
+      if (!val) return showToast('Please enter a valid UPI ID.', 'error');
+      localStorage.setItem(K_UPI, val);
+      showToast(`UPI ID saved: ${val}`);
+    });
 
     function renderUsersList() {
       const box = document.getElementById('um-users-list');
@@ -1541,6 +1727,7 @@
               <button type="button" onclick="toggleEventHistory('${histId}')" title="Expand Installments (${pays.length})" class="px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
                 <i class="fa-solid fa-clock-rotate-left mr-0.5"></i>${pays.length}
               </button>
+              <button type="button" onclick="openQrModal('${escapeHtml(o.id)}')" title="Show UPI QR Code" class="p-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 transition"><i class="fa-solid fa-qrcode text-xs"></i></button>
               <button type="button" onclick="openInstallmentModal('${escapeHtml(o.id)}')" title="Add Payment" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold transition">+ Pay</button>
               <button type="button" onclick="openPrintModal('${escapeHtml(o.id)}')" title="Print A4 Invoice" class="p-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-900 transition"><i class="fa-solid fa-print text-xs"></i></button>
               <button type="button" onclick="shareWhatsApp('${escapeHtml(o.id)}')" title="Share on WhatsApp" class="p-1.5 rounded-lg bg-green-50 hover:bg-green-100 text-green-700 transition"><i class="fa-brands fa-whatsapp text-sm"></i></button>
@@ -1678,7 +1865,12 @@
             <td class="py-3.5 px-4 text-right font-semibold text-emerald-700">${fmtINR(t.paid)}</td>
             <td class="py-3.5 px-4 text-right font-extrabold text-rose-600">${fmtINR(t.balance)}</td>
             <td class="py-3.5 px-4 text-right whitespace-nowrap">
-              <button type="button" onclick="openInstallmentModal('${escapeHtml(o.id)}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">+ Record Payment</button>
+              <div class="inline-flex items-center gap-1.5">
+                <button type="button" onclick="openQrModal('${escapeHtml(o.id)}')" title="Show UPI QR" class="px-2.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold transition">
+                  <i class="fa-solid fa-qrcode"></i> QR
+                </button>
+                <button type="button" onclick="openInstallmentModal('${escapeHtml(o.id)}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">+ Record Payment</button>
+              </div>
             </td>
           </tr>
         `;
@@ -1794,6 +1986,17 @@
       document.getElementById('inv-paid').textContent = fmtINR(t.paid);
       document.getElementById('inv-balance').textContent = fmtINR(t.balance);
 
+      // Update Print Invoice UPI QR
+      const qrWrap = document.getElementById('inv-qr-wrap');
+      if (t.balance > 0) {
+        qrWrap.classList.remove('hidden');
+        document.getElementById('inv-qr-img').src = buildUpiQrUrl(t.balance, `Invoice ${o.id}`);
+        document.getElementById('inv-qr-amt').textContent = fmtINR(t.balance);
+        document.getElementById('inv-qr-upi').textContent = getUpiId();
+      } else {
+        qrWrap.classList.add('hidden');
+      }
+
       const notesWrap = document.getElementById('inv-notes-wrap');
       if (o.notes) {
         notesWrap.classList.remove('hidden');
@@ -1841,6 +2044,9 @@
       msg += `\n*Grand Total: ${fmtINR(t.total)}*\n`;
       msg += `Total Paid: *${fmtINR(t.paid)}*\n`;
       msg += `Balance Due: *${fmtINR(t.balance)}*\n`;
+      if (t.balance > 0) {
+        msg += `\nPay via UPI: *${getUpiId()}*\n`;
+      }
       if (o.payments && o.payments.length > 0) {
         msg += `\n*Installment History:*\n`;
         o.payments.forEach(p => { msg += `- ${p.date}: ${fmtINR(p.amount)} (${p.mode}) ${p.note || ''}\n`; });
