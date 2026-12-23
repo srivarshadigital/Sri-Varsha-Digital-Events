@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sri Varsha Digital Events — Photography Billing & Orders</title>
+  <title>Sri Varsha Digital Events — Photography Billing &amp; Orders</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Inter -->
@@ -21,14 +21,8 @@
         extend: {
           fontFamily: { sans: ['Inter', 'sans-serif'] },
           colors: {
-            indigo: {
-              950: '#1e1b4b',
-            },
-            amber: {
-              400: '#fbbf24',
-              500: '#f59e0b',
-              600: '#d97706',
-            }
+            indigo: { 950: '#1e1b4b' },
+            amber: { 400: '#fbbf24', 500: '#f59e0b', 600: '#d97706' }
           }
         }
       }
@@ -42,24 +36,19 @@
       from { opacity: 0; transform: translateY(4px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    /* Custom scrollbar */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #f1f5f9; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
     ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
 
-    /* Print styles for A4 Invoice */
     @media print {
       body * { visibility: hidden; }
       #print-modal-overlay, #print-modal-overlay * { visibility: visible; }
       #print-modal-overlay {
         position: absolute;
-        left: 0;
-        top: 0;
-        width: 100%;
+        left: 0; top: 0; width: 100%;
         background: white !important;
-        padding: 0 !important;
-        margin: 0 !important;
+        padding: 0 !important; margin: 0 !important;
         display: block !important;
       }
       #print-area {
@@ -86,7 +75,7 @@
         <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 text-indigo-950 flex items-center justify-center shadow-lg shadow-amber-500/25 mb-4">
           <i class="fa-solid fa-camera-retro text-2xl"></i>
         </div>
-        <h1 class="text-2xl font-extrabold text-white tracking-tight" id="login-studio-title">Sri Varsha Digital Events</h1>
+        <h1 class="text-2xl font-extrabold text-white tracking-tight">Sri Varsha Digital Events</h1>
         <p class="text-xs font-medium text-amber-400 uppercase tracking-widest mt-1">Photography &amp; Video Billing Studio</p>
       </div>
 
@@ -121,14 +110,14 @@
           <span>Invalid username or password. Default: admin / 1234</span>
         </div>
 
-        <button type="submit"
+        <button type="submit" id="login-submit-btn"
           class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-900 to-indigo-950 hover:from-indigo-800 hover:to-indigo-900 text-amber-400 font-bold text-sm shadow-lg shadow-indigo-950/25 transition flex items-center justify-center gap-2">
           <i class="fa-solid fa-right-to-bracket"></i>
           <span>Sign In to Studio Dashboard</span>
         </button>
 
-        <p class="text-[11px] text-center text-slate-400 pt-2">
-          <i class="fa-solid fa-shield-halved mr-1"></i> Credentials can be updated inside Settings &amp; Sync
+        <p class="text-[11px] text-center text-slate-400 pt-1">
+          <i class="fa-solid fa-shield-halved mr-1"></i> Sri Varsha Digital Events &bull; Cloud Synced Login
         </p>
       </form>
     </div>
@@ -137,7 +126,7 @@
   <!-- ==================== 2. MAIN APPLICATION ==================== -->
   <div id="main-app" class="hidden min-h-screen flex flex-col">
 
-    <!-- Header & Navigation -->
+    <!-- Header & Navigation (NO Settings / Supabase Tab) -->
     <header class="bg-indigo-950 text-white sticky top-0 z-30 shadow-lg border-b border-amber-500/20 no-print">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex items-center justify-between h-16">
@@ -147,11 +136,11 @@
               <i class="fa-solid fa-camera-retro text-lg"></i>
             </div>
             <div>
-              <h1 id="header-studio-name" class="text-sm sm:text-base font-extrabold leading-tight tracking-tight">Sri Varsha Digital Events</h1>
+              <h1 class="text-sm sm:text-base font-extrabold leading-tight tracking-tight">Sri Varsha Digital Events</h1>
               <div class="flex items-center gap-2">
                 <span class="text-[10px] font-semibold text-amber-400 uppercase tracking-wider">Photography Studio</span>
                 <span id="sync-status-badge" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-bold bg-slate-800 text-slate-300">
-                  <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Local Mode
+                  <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Syncing...
                 </span>
               </div>
             </div>
@@ -171,18 +160,23 @@
               <span id="badge-dues-count" class="px-1.5 py-0.5 rounded-full text-[10px] bg-rose-500 text-white">0</span>
             </button>
             <button data-tab="reports" class="nav-tab-btn px-3.5 py-2 rounded-lg text-xs font-bold transition flex items-center gap-2">
-              <i class="fa-solid fa-chart-pie"></i><span>Reports</span>
-            </button>
-            <button data-tab="settings" class="nav-tab-btn px-3.5 py-2 rounded-lg text-xs font-bold transition flex items-center gap-2">
-              <i class="fa-solid fa-gear"></i><span>Settings</span>
+              <i class="fa-solid fa-chart-pie"></i><span>Monthly Reports</span>
             </button>
           </nav>
 
-          <!-- Logout -->
-          <button id="logout-btn" class="px-3 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-amber-400 hover:bg-white/10 transition flex items-center gap-1.5">
-            <i class="fa-solid fa-right-from-bracket"></i>
-            <span class="hidden sm:inline">Logout</span>
-          </button>
+          <!-- Compact User Controls -->
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="openUserModal()" title="Change Password / Add Staff"
+              class="px-2.5 py-2 rounded-xl text-xs font-semibold text-indigo-200 hover:text-amber-400 hover:bg-white/10 transition flex items-center gap-1.5">
+              <i class="fa-solid fa-user-gear"></i>
+              <span id="logged-user-label" class="hidden sm:inline">admin</span>
+            </button>
+            <button id="logout-btn" title="Logout"
+              class="px-2.5 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-rose-400 hover:bg-white/10 transition flex items-center gap-1.5">
+              <i class="fa-solid fa-right-from-bracket"></i>
+              <span class="hidden sm:inline">Logout</span>
+            </button>
+          </div>
         </div>
 
         <!-- Mobile / Tablet Nav -->
@@ -199,9 +193,6 @@
           </button>
           <button data-tab="reports" class="nav-tab-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5">
             <i class="fa-solid fa-chart-pie"></i><span>Reports</span>
-          </button>
-          <button data-tab="settings" class="nav-tab-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5">
-            <i class="fa-solid fa-gear"></i><span>Settings</span>
           </button>
         </div>
       </div>
@@ -259,66 +250,68 @@
                   <select id="bill-event-type" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 outline-none text-sm bg-white">
                     <option value="Wedding">Wedding</option>
                     <option value="Reception">Reception</option>
-                    <option value="Haldi/Sangeeth">Haldi / Sangeeth</option>
-                    <option value="Birthday">Birthday</option>
-                    <option value="Maternity/Pre-Wedding">Maternity / Pre-Wedding</option>
+                    <option value="Haldi &amp; Mehndi">Haldi &amp; Mehndi</option>
+                    <option value="Birthday Event">Birthday Event</option>
+                    <option value="Pre-Wedding Shoot">Pre-Wedding Shoot</option>
                     <option value="Other">Other</option>
                   </select>
                 </div>
                 <div class="sm:col-span-2 lg:col-span-3">
-                  <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Venue / Address</label>
+                  <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Location / Venue</label>
                   <input id="bill-venue" type="text" placeholder="e.g. Sri Sai Function Hall, Chennur" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 outline-none text-sm" />
+                </div>
+                <div class="sm:col-span-2 lg:col-span-3">
+                  <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Notes / Special Instructions</label>
+                  <input id="bill-notes" type="text" placeholder="e.g. Deliver edited photos within 15 days, 2 candid albums included" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 outline-none text-sm" />
                 </div>
               </div>
             </div>
 
-            <!-- Photography Package Presets & Items -->
-            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <!-- Photography Packages & Line Items -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <h3 class="text-sm font-extrabold text-indigo-950 uppercase tracking-wider flex items-center gap-2">
                   <span class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center"><i class="fa-solid fa-camera"></i></span>
-                  Photography &amp; Video Services
+                  Photography Packages &amp; Services
                 </h3>
                 <button type="button" id="add-item-row-btn" class="px-3 py-1.5 rounded-lg bg-indigo-950 hover:bg-indigo-900 text-amber-400 text-xs font-bold transition flex items-center gap-1.5 w-fit">
                   <i class="fa-solid fa-plus"></i><span>Add Custom Row</span>
                 </button>
               </div>
 
-              <!-- Quick Add Presets -->
-              <div class="mb-4">
-                <p class="text-[11px] font-bold text-slate-400 uppercase mb-2">Quick Add Package Presets:</p>
-                <div id="preset-buttons" class="flex flex-wrap gap-1.5"></div>
-              </div>
+              <!-- Quick Presets -->
+              <div id="preset-buttons" class="flex flex-wrap gap-1.5"></div>
 
               <!-- Line Items Table -->
-              <div class="overflow-x-auto -mx-2 px-2">
-                <table class="w-full text-left border-collapse min-w-[540px]">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-sm min-w-[520px]">
                   <thead>
                     <tr class="border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase">
-                      <th class="pb-2 pr-2 w-1/2">Service Name</th>
-                      <th class="pb-2 px-2 w-20 text-center">Qty</th>
-                      <th class="pb-2 px-2 w-28 text-right">Rate (₹)</th>
-                      <th class="pb-2 px-2 w-28 text-right">Amount (₹)</th>
-                      <th class="pb-2 pl-2 w-10 text-center"></th>
+                      <th class="py-2 pr-2 w-1/2">Service Description</th>
+                      <th class="py-2 px-2 text-center w-20">Qty</th>
+                      <th class="py-2 px-2 text-right w-28">Rate (₹)</th>
+                      <th class="py-2 px-2 text-right w-28">Total</th>
+                      <th class="py-2 pl-2 w-10"></th>
                     </tr>
                   </thead>
                   <tbody id="bill-items-tbody" class="divide-y divide-slate-100"></tbody>
                 </table>
               </div>
 
-              <div class="mt-4 pt-4 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <!-- Discount & Grand Total Strip -->
+              <div class="flex flex-col sm:flex-row sm:items-center justify-end gap-4 pt-3 border-t border-slate-100">
                 <div class="flex items-center gap-2">
-                  <label class="text-xs font-bold text-slate-600 uppercase">Discount (₹):</label>
-                  <input id="bill-discount" type="number" min="0" value="0" class="w-28 px-3 py-1.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-amber-500 outline-none text-sm font-bold text-right" />
+                  <label for="bill-discount" class="text-xs font-bold text-slate-600 uppercase">Discount (₹)</label>
+                  <input id="bill-discount" type="number" min="0" value="0" class="w-28 px-3 py-1.5 rounded-xl border border-slate-300 text-sm font-bold text-right outline-none focus:ring-2 focus:ring-amber-500" />
                 </div>
                 <div class="text-right">
-                  <span class="text-xs font-bold text-slate-500 uppercase mr-2">Grand Total:</span>
-                  <span id="form-grand-total" class="text-2xl font-extrabold text-indigo-950">₹0</span>
+                  <span class="text-[11px] font-bold text-slate-400 uppercase block">Grand Total</span>
+                  <span id="form-grand-total" class="text-xl font-extrabold text-indigo-950">₹0</span>
                 </div>
               </div>
             </div>
 
-            <!-- Multi-Installment Payment Section inside New Bill -->
+            <!-- Multi-Installment Payment Section -->
             <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
                 <div>
@@ -332,16 +325,22 @@
                   <i class="fa-solid fa-plus"></i><span>Add Installment</span>
                 </button>
               </div>
-
               <div id="bill-installments-container" class="space-y-3"></div>
             </div>
 
-            <!-- Save Button -->
-            <button type="submit" id="save-bill-btn"
-              class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-indigo-950 to-indigo-900 hover:from-indigo-900 hover:to-indigo-800 text-amber-400 font-extrabold text-sm shadow-lg shadow-indigo-950/20 transition flex items-center justify-center gap-2">
-              <i class="fa-solid fa-floppy-disk"></i>
-              <span id="save-bill-btn-text">Save Order &amp; Generate Bill</span>
-            </button>
+            <!-- Save Buttons -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button type="submit" id="save-bill-btn"
+                class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-indigo-950 to-indigo-900 hover:from-indigo-900 hover:to-indigo-800 text-amber-400 font-extrabold text-sm shadow-lg shadow-indigo-950/20 transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-floppy-disk"></i>
+                <span id="save-bill-btn-text">Save Bill</span>
+              </button>
+              <button type="button" id="save-and-print-btn"
+                class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-500 hover:to-amber-600 text-indigo-950 font-extrabold text-sm shadow-lg shadow-amber-500/20 transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-print"></i>
+                <span>Save &amp; Print A4 Invoice</span>
+              </button>
+            </div>
           </form>
 
           <!-- Live Summary Card (4 cols) -->
@@ -364,16 +363,10 @@
 
               <div class="border-t border-indigo-800 pt-4 space-y-2.5 text-sm">
                 <div class="flex justify-between text-indigo-200"><span>Subtotal</span><span id="preview-subtotal">₹0</span></div>
-                <div class="flex justify-between text-indigo-200"><span>Discount</span><span id="preview-discount" class="text-amber-400">- ₹0</span></div>
-                <div class="flex justify-between text-lg font-extrabold pt-2 border-t border-indigo-800">
-                  <span>Grand Total</span><span id="preview-total">₹0</span>
-                </div>
-                <div class="flex justify-between text-sm font-bold text-emerald-400">
-                  <span>Total Paid</span><span id="preview-paid">₹0</span>
-                </div>
-                <div class="flex justify-between text-base font-extrabold text-rose-400 pt-2 border-t border-dashed border-indigo-700">
-                  <span>Balance Due</span><span id="preview-balance">₹0</span>
-                </div>
+                <div class="flex justify-between text-indigo-200"><span>Discount</span><span id="preview-discount">- ₹0</span></div>
+                <div class="flex justify-between text-base font-extrabold text-white border-t border-indigo-800 pt-2"><span>Grand Total</span><span id="preview-total">₹0</span></div>
+                <div class="flex justify-between text-emerald-400 font-bold"><span>Total Paid</span><span id="preview-paid">₹0</span></div>
+                <div class="flex justify-between text-base font-extrabold text-amber-400 border-t border-dashed border-indigo-700 pt-2"><span>Balance Due</span><span id="preview-balance">₹0</span></div>
               </div>
             </div>
           </div>
@@ -392,19 +385,19 @@
           </button>
         </div>
 
-        <!-- Search & Filter -->
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col sm:flex-row gap-3">
+        <!-- Search & Status Filter Pills -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col md:flex-row gap-3 md:items-center justify-between">
           <div class="relative flex-1">
             <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400"><i class="fa-solid fa-magnifying-glass"></i></span>
             <input id="orders-search" type="text" placeholder="Search by Invoice No, Customer, Phone, or Event..."
               class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 outline-none text-sm" />
           </div>
-          <select id="orders-status-filter" class="px-3.5 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 outline-none text-sm bg-white font-semibold">
-            <option value="ALL">All Status</option>
-            <option value="PENDING">Pending (Unpaid)</option>
-            <option value="PARTIAL">Partial</option>
-            <option value="PAID">Paid</option>
-          </select>
+          <div id="orders-status-pills" class="flex flex-wrap gap-1.5">
+            <button type="button" data-status="ALL" class="status-pill-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-950 text-amber-400 transition">All</button>
+            <button type="button" data-status="PAID" class="status-pill-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-emerald-700 transition">Paid</button>
+            <button type="button" data-status="PARTIAL" class="status-pill-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-amber-50 hover:text-amber-700 transition">Partial</button>
+            <button type="button" data-status="PENDING" class="status-pill-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-rose-50 hover:text-rose-700 transition">Pending</button>
+          </div>
         </div>
 
         <!-- Orders Grid -->
@@ -512,112 +505,61 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 5: SETTINGS & SYNC ==================== -->
-      <section id="tab-settings" class="tab-content hidden tab-fade space-y-6">
-        <div>
-          <h2 class="text-xl sm:text-2xl font-extrabold text-indigo-950">Settings &amp; Cloud Sync</h2>
-          <p class="text-sm text-slate-500">Configure Studio details, login password, Supabase cloud sync, and JSON backups.</p>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <!-- Studio Settings -->
-          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-4">
-            <h3 class="text-sm font-extrabold text-indigo-950 uppercase tracking-wider flex items-center gap-2">
-              <i class="fa-solid fa-store text-amber-500"></i> Studio Information
-            </h3>
-            <form id="studio-settings-form" class="space-y-3">
-              <div>
-                <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Studio Name</label>
-                <input id="set-studio-name" type="text" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-amber-500 outline-none" />
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Phone Number</label>
-                  <input id="set-studio-phone" type="text" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-amber-500 outline-none" />
-                </div>
-                <div>
-                  <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">UPI ID (PhonePe / GPay)</label>
-                  <input id="set-studio-upi" type="text" placeholder="e.g. 9876543210@ybl" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-amber-500 outline-none" />
-                </div>
-              </div>
-              <div>
-                <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Address</label>
-                <input id="set-studio-address" type="text" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-amber-500 outline-none" />
-              </div>
-              <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-950 text-amber-400 text-xs font-bold hover:bg-indigo-900 transition">Save Studio Details</button>
-            </form>
-          </div>
-
-          <!-- Login Password Change -->
-          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-4">
-            <h3 class="text-sm font-extrabold text-indigo-950 uppercase tracking-wider flex items-center gap-2">
-              <i class="fa-solid fa-key text-amber-500"></i> Security / Login Credentials
-            </h3>
-            <form id="password-settings-form" class="space-y-3">
-              <div>
-                <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Username</label>
-                <input id="set-login-user" type="text" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-amber-500 outline-none" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">New Password / PIN</label>
-                <input id="set-login-pass" type="text" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-amber-500 outline-none" />
-              </div>
-              <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-950 text-amber-400 text-xs font-bold hover:bg-indigo-900 transition">Update Credentials</button>
-            </form>
-
-            <div class="pt-4 border-t border-slate-100">
-              <h4 class="text-xs font-bold text-slate-600 uppercase mb-2">JSON Backup &amp; Restore</h4>
-              <div class="flex flex-wrap gap-2">
-                <button id="export-json-btn" class="px-4 py-2 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                  <i class="fa-solid fa-download text-indigo-700"></i> Export JSON
-                </button>
-                <label class="px-4 py-2 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-700 flex items-center gap-1.5 cursor-pointer">
-                  <i class="fa-solid fa-upload text-emerald-600"></i> Import JSON
-                  <input id="import-json-input" type="file" accept=".json" class="hidden" />
-                </label>
-              </div>
-            </div>
-          </div>
-
-          <!-- Supabase Cloud Sync -->
-          <div class="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-4">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <div>
-                <h3 class="text-sm font-extrabold text-indigo-950 uppercase tracking-wider flex items-center gap-2">
-                  <i class="fa-solid fa-cloud text-emerald-500"></i> Supabase Cloud Sync (Optional)
-                </h3>
-                <p class="text-xs text-slate-500">Enter your Supabase URL &amp; Anon Key to sync orders across devices. Automatically uses localStorage if empty.</p>
-              </div>
-              <button type="button" id="copy-sql-btn" class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold transition flex items-center gap-1.5 w-fit">
-                <i class="fa-solid fa-copy"></i> Copy Table SQL
-              </button>
-            </div>
-
-            <form id="supabase-settings-form" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Supabase Project URL</label>
-                <input id="set-sb-url" type="url" placeholder="https://xyzcompany.supabase.co" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 outline-none font-mono" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Supabase Anon Key</label>
-                <input id="set-sb-key" type="password" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 outline-none font-mono" />
-              </div>
-              <div class="md:col-span-2 flex flex-wrap gap-2">
-                <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">Save &amp; Connect Supabase</button>
-                <button type="button" id="sync-now-btn" class="px-5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition flex items-center gap-1.5">
-                  <i class="fa-solid fa-rotate"></i> Sync Now
-                </button>
-                <button type="button" id="clear-sb-btn" class="px-4 py-2.5 rounded-xl text-rose-600 hover:bg-rose-50 text-xs font-bold transition">Disconnect</button>
-              </div>
-            </form>
-          </div>
-        </div>
-      </section>
-
     </main>
   </div>
 
-  <!-- ==================== 3. INSTALLMENT PAYMENT MODAL ==================== -->
+  <!-- ==================== 3. CHANGE PASSWORD / ADD STAFF MODAL ==================== -->
+  <div id="user-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/65 backdrop-blur-sm no-print">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+      <div class="p-5 bg-indigo-950 text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold">Account &amp; Staff Users</h3>
+          <p class="text-xs text-amber-400">Saved automatically to Supabase &amp; Local Cache</p>
+        </div>
+        <button onclick="closeUserModal()" class="w-8 h-8 rounded-lg hover:bg-white/10 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="p-5 space-y-5 max-h-[80vh] overflow-y-auto">
+        <!-- Add / Update User Form -->
+        <form id="user-save-form" class="space-y-3">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Username *</label>
+              <input id="um-username" type="text" required placeholder="admin / staff1" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Password *</label>
+              <input id="um-password" type="text" required placeholder="New PIN / Password" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Full Name</label>
+              <input id="um-fullname" type="text" placeholder="e.g. Ravi Kumar" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Role</label>
+              <select id="um-role" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white outline-none focus:ring-2 focus:ring-amber-500">
+                <option value="admin">Admin</option>
+                <option value="staff">Staff</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-950 hover:bg-indigo-900 text-amber-400 text-xs font-extrabold transition">
+            Save / Update User
+          </button>
+        </form>
+
+        <!-- Existing Users List -->
+        <div class="pt-3 border-t border-slate-200">
+          <h4 class="text-[11px] font-bold text-slate-500 uppercase mb-2">Registered Users</h4>
+          <div id="um-users-list" class="space-y-1.5"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 4. INSTALLMENT PAYMENT MODAL ==================== -->
   <div id="installment-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/65 backdrop-blur-sm no-print">
     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden">
       <div class="p-5 bg-indigo-950 text-white flex items-center justify-between">
@@ -629,14 +571,12 @@
       </div>
 
       <div class="p-5 overflow-y-auto space-y-5">
-        <!-- Summary Strip -->
         <div class="grid grid-cols-3 gap-2 text-center bg-slate-50 p-3 rounded-xl border border-slate-200">
           <div><p class="text-[10px] font-bold text-slate-400 uppercase">Total</p><p id="inst-sum-total" class="text-sm font-extrabold text-slate-900">₹0</p></div>
           <div><p class="text-[10px] font-bold text-emerald-600 uppercase">Paid</p><p id="inst-sum-paid" class="text-sm font-extrabold text-emerald-700">₹0</p></div>
           <div><p class="text-[10px] font-bold text-rose-600 uppercase">Balance</p><p id="inst-sum-balance" class="text-sm font-extrabold text-rose-600">₹0</p></div>
         </div>
 
-        <!-- Existing History -->
         <div>
           <h4 class="text-[11px] font-bold text-slate-500 uppercase mb-2">Payment History</h4>
           <div class="border border-slate-200 rounded-xl overflow-hidden">
@@ -649,7 +589,6 @@
           </div>
         </div>
 
-        <!-- Add New Payment Form -->
         <form id="modal-inst-form" class="space-y-3 pt-2 border-t border-slate-200">
           <input type="hidden" id="inst-order-id" />
           <h4 class="text-[11px] font-bold text-indigo-950 uppercase">Add New Installment</h4>
@@ -698,7 +637,7 @@
     </div>
   </div>
 
-  <!-- ==================== 4. PRINTABLE A4 INVOICE MODAL ==================== -->
+  <!-- ==================== 5. PRINTABLE A4 INVOICE MODAL ==================== -->
   <div id="print-modal-overlay" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/75 backdrop-blur-sm p-4 sm:p-6">
     <div class="max-w-3xl mx-auto">
       <div class="flex items-center justify-between mb-3 no-print">
@@ -712,12 +651,11 @@
       </div>
 
       <div id="print-area" class="bg-white rounded-2xl shadow-2xl p-6 sm:p-10 text-slate-800">
-        <!-- Studio Header -->
         <div class="flex flex-col sm:flex-row justify-between items-start gap-4 border-b-2 border-indigo-950 pb-5">
           <div>
-            <h1 id="inv-studio-name" class="text-2xl sm:text-3xl font-extrabold text-indigo-950 tracking-tight">Sri Varsha Digital Events</h1>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-indigo-950 tracking-tight">Sri Varsha Digital Events</h1>
             <p class="text-xs font-semibold text-amber-600 uppercase tracking-wider mt-0.5">Wedding &amp; Event Photography &bull; Cinematic Video &bull; Albums</p>
-            <p id="inv-studio-contact" class="text-xs text-slate-500 mt-1">Chennur, Telangana</p>
+            <p class="text-xs text-slate-500 mt-1">Chennur, Telangana &bull; Ph: 9876543210</p>
           </div>
           <div class="sm:text-right">
             <span class="inline-block px-3 py-1 rounded-lg bg-indigo-950 text-amber-400 text-[10px] font-extrabold uppercase tracking-widest mb-1.5">Tax / Order Invoice</span>
@@ -726,7 +664,6 @@
           </div>
         </div>
 
-        <!-- Client & Event Info -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 py-5 border-b border-slate-200 text-sm">
           <div>
             <p class="text-[10px] font-bold text-slate-400 uppercase mb-1">Bill To</p>
@@ -741,7 +678,6 @@
           </div>
         </div>
 
-        <!-- Services Table -->
         <div class="py-5">
           <table class="w-full text-left border-collapse text-sm">
             <thead>
@@ -753,7 +689,6 @@
           </table>
         </div>
 
-        <!-- Totals -->
         <div class="flex justify-end border-t border-slate-200 pt-4">
           <div class="w-full sm:w-72 space-y-1.5 text-sm">
             <div class="flex justify-between text-slate-600"><span>Subtotal:</span><span id="inv-subtotal" class="font-semibold">₹0</span></div>
@@ -764,7 +699,6 @@
           </div>
         </div>
 
-        <!-- Date-wise Installment History -->
         <div class="mt-8 pt-5 border-t border-slate-200">
           <h4 class="text-[11px] font-extrabold text-indigo-950 uppercase tracking-wider mb-2.5">Date-Wise Installment Payment History</h4>
           <table class="w-full text-left border-collapse text-xs">
@@ -777,10 +711,8 @@
           </table>
         </div>
 
-        <!-- Footer -->
         <div class="mt-10 pt-4 border-t border-slate-200 flex justify-between items-end text-[11px] text-slate-500">
           <div>
-            <p id="inv-upi-note" class="font-semibold text-slate-700"></p>
             <p>Balance payable before final album / video delivery. Thank you!</p>
           </div>
           <div class="text-center">
@@ -792,7 +724,7 @@
     </div>
   </div>
 
-  <!-- ==================== 5. DELETE CONFIRM MODAL ==================== -->
+  <!-- ==================== 6. DELETE CONFIRM MODAL ==================== -->
   <div id="delete-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm no-print">
     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6 text-center">
       <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-3"><i class="fa-solid fa-trash-can text-xl"></i></div>
@@ -806,63 +738,53 @@
   </div>
 
   <script>
-    // ==================== KEYS & DEFAULTS ====================
-    const K_ORDERS = 'svde_photo_orders_v2';
-    const K_SETTINGS = 'svde_studio_settings_v2';
-    const K_AUTH = 'svde_auth_state_v2';
-    const K_SB = 'svde_supabase_cfg_v2';
+    // ==================== HELPERS & STATE ====================
+    function fmtINR(n) {
+      return '₹' + Math.round(Number(n) || 0).toLocaleString('en-IN');
+    }
 
-    const DEFAULT_SETTINGS = {
-      studioName: 'Sri Varsha Digital Events',
-      studioPhone: '9876543210',
-      studioAddress: 'Chennur, Telangana',
-      studioUpi: '',
-      username: 'admin',
-      password: '1234'
-    };
+    function todayISO() {
+      return new Date().toISOString().split('T')[0];
+    }
 
-    const PACKAGE_PRESETS = [
-      { name: 'Wedding Full Coverage', rate: 35000 },
-      { name: 'Candid Photography', rate: 15000 },
-      { name: 'Cinematic Video', rate: 20000 },
-      { name: 'Traditional Photo & Video', rate: 25000 },
-      { name: 'Drone Shoot', rate: 8000 },
-      { name: 'Karizma Album 40 Sheets', rate: 12000 },
-      { name: 'LED Wall', rate: 10000 },
-      { name: 'Pre-Wedding Shoot', rate: 18000 }
+    function currentMonthISO() {
+      return todayISO().slice(0, 7);
+    }
+
+    const STUDIO_NAME = 'Sri Varsha Digital Events';
+    const K_ORDERS = 'svde_photo_orders_v3';
+    const K_USERS = 'svde_users_cache_v3';
+    const K_AUTH = 'svde_auth_session_v3';
+
+    // Pre-configured silent Supabase credentials
+    const SUPABASE_URL = 'https://iilrbznicvlojepfcovs.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlpbHJiem5pY3Zsb2plcGZjb3ZzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgwNDQ2NDEsImV4cCI6MjExMzYyMDY0MX0.GW1JiSCrPrO2juIe-i15PH9370Gh0-bg9hRbdaHgjYc';
+
+    const DEFAULT_USERS = [
+      { username: 'admin', password: '1234', role: 'admin', full_name: 'Studio Admin' }
     ];
 
-    const SUPABASE_SQL = `create table if not exists svde_photo_orders (
-  id text primary key,
-  bill_date text,
-  event_date text,
-  customer_name text,
-  phone text,
-  event_type text,
-  venue text,
-  discount numeric default 0,
-  items jsonb default '[]'::jsonb,
-  payments jsonb default '[]'::jsonb,
-  created_at timestamptz default now()
-);
+    const PACKAGE_PRESETS = [
+      { name: 'Wedding Full Package', rate: 35000 },
+      { name: 'Pre-Wedding Shoot', rate: 18000 },
+      { name: 'Haldi & Mehndi', rate: 12000 },
+      { name: 'Birthday Event', rate: 10000 },
+      { name: 'Candid Photography', rate: 15000 },
+      { name: 'Cinematic Video', rate: 20000 },
+      { name: 'Karizma Album (40 Sheets)', rate: 12000 },
+      { name: 'Drone Coverage', rate: 8000 }
+    ];
 
-alter table svde_photo_orders enable row level security;
-
-create policy "Allow all access" on svde_photo_orders
-  for all using (true) with check (true);`;
-
-    let orders = [];
-    let settings = { ...DEFAULT_SETTINGS };
-    let sbCfg = { url: '', key: '' };
     let sbClient = null;
+    let orders = [];
+    let users = [];
+    let currentUser = null;
     let currentItems = [];
     let currentInstallments = [];
     let pendingDeleteId = null;
-
-    // ==================== HELPERS ====================
-    const fmtINR = (n) => '₹' + (Number(n) || 0).toLocaleString('en-IN');
-    const todayISO = () => new Date().toISOString().split('T')[0];
-    const currentMonthISO = () => todayISO().slice(0, 7);
+    let currentOrderStatusFilter = 'ALL';
+    let repMonth = currentMonthISO();
+    let initialized = false;
 
     function showToast(msg, type = 'success') {
       const box = document.getElementById('toast-container');
@@ -899,11 +821,14 @@ create policy "Allow all access" on svde_photo_orders
       return { subtotal, discount, total, paid, balance, status };
     }
 
-    function loadLocalState() {
-      try { settings = { ...DEFAULT_SETTINGS, ...(JSON.parse(localStorage.getItem(K_SETTINGS)) || {}) }; } catch { settings = { ...DEFAULT_SETTINGS }; }
-      try { sbCfg = JSON.parse(localStorage.getItem(K_SB)) || { url: '', key: '' }; } catch { sbCfg = { url: '', key: '' }; }
+    function loadLocalCache() {
       try { orders = JSON.parse(localStorage.getItem(K_ORDERS)) || []; } catch { orders = []; }
-      applyStudioBranding();
+      try {
+        const cached = JSON.parse(localStorage.getItem(K_USERS));
+        users = Array.isArray(cached) && cached.length > 0 ? cached : [...DEFAULT_USERS];
+      } catch {
+        users = [...DEFAULT_USERS];
+      }
     }
 
     function saveLocalOrders() {
@@ -911,10 +836,8 @@ create policy "Allow all access" on svde_photo_orders
       updateBadges();
     }
 
-    function applyStudioBranding() {
-      document.getElementById('login-studio-title').textContent = settings.studioName;
-      document.getElementById('header-studio-name').textContent = settings.studioName;
-      document.title = `${settings.studioName} — Photography Billing & Orders`;
+    function saveLocalUsers() {
+      localStorage.setItem(K_USERS, JSON.stringify(users));
     }
 
     function updateBadges() {
@@ -924,20 +847,20 @@ create policy "Allow all access" on svde_photo_orders
       document.getElementById('badge-dues-mobile').textContent = duesCnt;
     }
 
-    // ==================== SUPABASE SYNC ====================
+    // ==================== SILENT SUPABASE SYNC ====================
     function initSupabase() {
       const badge = document.getElementById('sync-status-badge');
-      if (sbCfg.url && sbCfg.key && window.supabase) {
+      if (window.supabase && SUPABASE_URL && SUPABASE_ANON_KEY) {
         try {
-          sbClient = window.supabase.createClient(sbCfg.url, sbCfg.key);
-          badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Cloud Ready`;
+          sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+          badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Cloud Connected`;
           return true;
         } catch (e) {
           sbClient = null;
         }
       }
       sbClient = null;
-      badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Local Mode`;
+      badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Offline Mode`;
       return false;
     }
 
@@ -950,6 +873,7 @@ create policy "Allow all access" on svde_photo_orders
         phone: o.phone,
         event_type: o.eventType,
         venue: o.venue || '',
+        notes: o.notes || '',
         discount: Number(o.discount) || 0,
         items: o.items || [],
         payments: o.payments || []
@@ -965,28 +889,57 @@ create policy "Allow all access" on svde_photo_orders
         phone: r.phone || '',
         eventType: r.event_type || 'Wedding',
         venue: r.venue || '',
+        notes: r.notes || '',
         discount: Number(r.discount) || 0,
         items: Array.isArray(r.items) ? r.items : [],
         payments: Array.isArray(r.payments) ? r.payments : []
       };
     }
 
-    async function syncFetchFromSupabase() {
+    async function syncFetchUsers() {
       if (!sbClient) return;
+      try {
+        const { data, error } = await sbClient.from('svde_users').select('username, password, role, full_name');
+        if (error) throw error;
+        if (Array.isArray(data) && data.length > 0) {
+          users = data;
+          saveLocalUsers();
+        }
+      } catch (e) { /* silently fallback to local cached users */ }
+    }
+
+    async function syncUpsertUser(userObj) {
+      const idx = users.findIndex(u => u.username === userObj.username);
+      if (idx !== -1) users[idx] = userObj;
+      else users.push(userObj);
+      saveLocalUsers();
+      if (!sbClient) return;
+      try {
+        await sbClient.from('svde_users').upsert({
+          username: userObj.username,
+          password: userObj.password,
+          role: userObj.role || 'staff',
+          full_name: userObj.full_name || userObj.username
+        }, { onConflict: 'username' });
+      } catch (e) { /* local cache already updated */ }
+    }
+
+    async function syncFetchOrders() {
+      if (!sbClient) return;
+      const badge = document.getElementById('sync-status-badge');
       try {
         const { data, error } = await sbClient.from('svde_photo_orders').select('*').order('created_at', { ascending: false });
         if (error) throw error;
-        if (data) {
+        if (Array.isArray(data)) {
           orders = data.map(rowToOrder);
           saveLocalOrders();
-          document.getElementById('sync-status-badge').innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Synced`;
+          badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Synced`;
           renderOrders();
           renderDues();
           renderReports();
         }
       } catch (e) {
-        showToast('Cloud sync failed. Using localStorage.', 'info');
-        document.getElementById('sync-status-badge').innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span> Offline`;
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Offline`;
       }
     }
 
@@ -994,11 +947,8 @@ create policy "Allow all access" on svde_photo_orders
       saveLocalOrders();
       if (!sbClient) return;
       try {
-        const { error } = await sbClient.from('svde_photo_orders').upsert(orderToRow(order));
-        if (error) throw error;
-      } catch (e) {
-        showToast('Saved locally (cloud sync pending).', 'info');
-      }
+        await sbClient.from('svde_photo_orders').upsert(orderToRow(order));
+      } catch (e) { /* saved in localStorage */ }
     }
 
     async function syncDeleteOrder(id) {
@@ -1006,19 +956,24 @@ create policy "Allow all access" on svde_photo_orders
       if (!sbClient) return;
       try {
         await sbClient.from('svde_photo_orders').delete().eq('id', id);
-      } catch (e) { /* offline */ }
+      } catch (e) { /* deleted in localStorage */ }
     }
 
     // ==================== AUTH ====================
     function checkAuth() {
-      loadLocalState();
-      if (localStorage.getItem(K_AUTH) === '1') {
+      loadLocalCache();
+      initSupabase();
+      const rawSession = localStorage.getItem(K_AUTH);
+      if (rawSession) {
+        try { currentUser = JSON.parse(rawSession); } catch { currentUser = { username: 'admin', role: 'admin', full_name: 'Studio Admin' }; }
         document.getElementById('login-screen').classList.add('hidden');
         document.getElementById('main-app').classList.remove('hidden');
+        document.getElementById('logged-user-label').textContent = currentUser.full_name || currentUser.username;
         initApp();
       } else {
         document.getElementById('login-screen').classList.remove('hidden');
         document.getElementById('main-app').classList.add('hidden');
+        if (sbClient) syncFetchUsers();
       }
     }
 
@@ -1029,15 +984,44 @@ create policy "Allow all access" on svde_photo_orders
       ic.className = inp.type === 'password' ? 'fa-solid fa-eye' : 'fa-solid fa-eye-slash';
     });
 
-    document.getElementById('login-form').addEventListener('submit', (e) => {
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const u = document.getElementById('login-username').value.trim();
       const p = document.getElementById('login-password').value.trim();
-      if (u === settings.username && p === settings.password) {
+      const btn = document.getElementById('login-submit-btn');
+      btn.disabled = true;
+
+      // Try live Supabase check first, silently fallback to local cached users
+      let matchedUser = null;
+      if (sbClient) {
+        try {
+          const { data, error } = await sbClient
+            .from('svde_users')
+            .select('username, password, role, full_name')
+            .eq('username', u)
+            .eq('password', p)
+            .maybeSingle();
+          if (!error && data) {
+            matchedUser = data;
+            await syncUpsertUser(data);
+          }
+        } catch (err) { /* fallback below */ }
+      }
+
+      if (!matchedUser) {
+        matchedUser = users.find(x => x.username === u && x.password === p) || null;
+      }
+
+      btn.disabled = false;
+      if (matchedUser) {
         document.getElementById('login-error').classList.add('hidden');
-        localStorage.setItem(K_AUTH, '1');
+        localStorage.setItem(K_AUTH, JSON.stringify({
+          username: matchedUser.username,
+          role: matchedUser.role || 'admin',
+          full_name: matchedUser.full_name || matchedUser.username
+        }));
         checkAuth();
-        showToast(`Welcome back, ${settings.studioName}!`);
+        showToast(`Welcome, ${matchedUser.full_name || matchedUser.username}!`);
       } else {
         document.getElementById('login-error').classList.remove('hidden');
       }
@@ -1045,8 +1029,51 @@ create policy "Allow all access" on svde_photo_orders
 
     document.getElementById('logout-btn').addEventListener('click', () => {
       localStorage.removeItem(K_AUTH);
+      currentUser = null;
       document.getElementById('login-password').value = '';
       checkAuth();
+    });
+
+    // ==================== USER / PASSWORD MODAL ====================
+    function openUserModal() {
+      document.getElementById('um-username').value = currentUser ? currentUser.username : 'admin';
+      document.getElementById('um-password').value = '';
+      document.getElementById('um-fullname').value = currentUser ? (currentUser.full_name || '') : '';
+      document.getElementById('um-role').value = currentUser ? (currentUser.role || 'admin') : 'admin';
+      renderUsersList();
+      document.getElementById('user-modal').classList.remove('hidden');
+      if (sbClient) syncFetchUsers().then(renderUsersList);
+    }
+
+    function closeUserModal() {
+      document.getElementById('user-modal').classList.add('hidden');
+    }
+
+    function renderUsersList() {
+      const box = document.getElementById('um-users-list');
+      box.innerHTML = users.map(u => `
+        <div class="flex items-center justify-between bg-slate-50 px-3 py-2 rounded-xl border border-slate-200 text-xs">
+          <div>
+            <span class="font-bold text-indigo-950">${u.username}</span>
+            <span class="text-slate-500"> &bull; ${u.full_name || '-'}</span>
+          </div>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${u.role === 'admin' ? 'bg-amber-100 text-amber-800' : 'bg-indigo-100 text-indigo-800'}">${u.role || 'staff'}</span>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('user-save-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const username = document.getElementById('um-username').value.trim();
+      const password = document.getElementById('um-password').value.trim();
+      const full_name = document.getElementById('um-fullname').value.trim() || username;
+      const role = document.getElementById('um-role').value;
+      if (!username || !password) return showToast('Username and password are required.', 'error');
+
+      await syncUpsertUser({ username, password, full_name, role });
+      renderUsersList();
+      document.getElementById('um-password').value = '';
+      showToast(`User "${username}" saved to Supabase & local cache!`);
     });
 
     // ==================== TABS ====================
@@ -1065,7 +1092,6 @@ create policy "Allow all access" on svde_photo_orders
       if (tab === 'orders') renderOrders();
       if (tab === 'dues') renderDues();
       if (tab === 'reports') renderReports();
-      if (tab === 'settings') populateSettings();
     }
 
     document.querySelectorAll('.nav-tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
@@ -1260,7 +1286,7 @@ create policy "Allow all access" on svde_photo_orders
     function resetBillForm() {
       document.getElementById('editing-order-id').value = '';
       document.getElementById('bill-form-heading').textContent = 'Create New Photography Bill';
-      document.getElementById('save-bill-btn-text').textContent = 'Save Order & Generate Bill';
+      document.getElementById('save-bill-btn-text').textContent = 'Save Bill';
       document.getElementById('bill-invoice-no').value = nextInvoiceNo();
       document.getElementById('bill-date').value = todayISO();
       document.getElementById('bill-event-date').value = todayISO();
@@ -1268,8 +1294,9 @@ create policy "Allow all access" on svde_photo_orders
       document.getElementById('bill-phone').value = '';
       document.getElementById('bill-event-type').value = 'Wedding';
       document.getElementById('bill-venue').value = '';
+      document.getElementById('bill-notes').value = '';
       document.getElementById('bill-discount').value = 0;
-      currentItems = [{ name: 'Traditional Photo & Video', qty: 1, rate: 25000 }];
+      currentItems = [{ name: 'Wedding Full Package', qty: 1, rate: 35000 }];
       currentInstallments = [{ id: Date.now(), date: todayISO(), note: 'Booking Advance', mode: 'PhonePe', amount: 0, cashPart: 0, phonepePart: 0 }];
       renderBillItems();
       renderBillInstallments();
@@ -1277,9 +1304,11 @@ create policy "Allow all access" on svde_photo_orders
 
     document.getElementById('reset-bill-btn').addEventListener('click', resetBillForm);
 
-    document.getElementById('bill-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
+    async function handleSaveBill(shouldPrint = false) {
       if (currentItems.length === 0) return showToast('Please add at least one service.', 'error');
+      const custName = document.getElementById('bill-customer-name').value.trim();
+      const phone = document.getElementById('bill-phone').value.trim();
+      if (!custName || !phone) return showToast('Customer name and phone are required.', 'error');
 
       const editingId = document.getElementById('editing-order-id').value;
       const id = document.getElementById('bill-invoice-no').value;
@@ -1299,10 +1328,11 @@ create policy "Allow all access" on svde_photo_orders
         id,
         billDate: document.getElementById('bill-date').value || todayISO(),
         eventDate: document.getElementById('bill-event-date').value || todayISO(),
-        customerName: document.getElementById('bill-customer-name').value.trim(),
-        phone: document.getElementById('bill-phone').value.trim(),
+        customerName: custName,
+        phone,
         eventType: document.getElementById('bill-event-type').value,
         venue: document.getElementById('bill-venue').value.trim(),
+        notes: document.getElementById('bill-notes').value.trim(),
         discount: Number(document.getElementById('bill-discount').value) || 0,
         items: JSON.parse(JSON.stringify(currentItems)),
         payments: cleanPayments
@@ -1320,12 +1350,22 @@ create policy "Allow all access" on svde_photo_orders
       await syncUpsertOrder(orderObj);
       resetBillForm();
       switchTab('orders');
+      if (shouldPrint) openPrintModal(id);
+    }
+
+    document.getElementById('bill-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      await handleSaveBill(false);
+    });
+
+    document.getElementById('save-and-print-btn').addEventListener('click', async () => {
+      await handleSaveBill(true);
     });
 
     // ==================== ORDERS TAB ====================
     function renderOrders() {
       const q = document.getElementById('orders-search').value.trim().toLowerCase();
-      const st = document.getElementById('orders-status-filter').value;
+      const st = currentOrderStatusFilter;
       const grid = document.getElementById('orders-grid');
       const empty = document.getElementById('orders-empty');
 
@@ -1348,6 +1388,7 @@ create policy "Allow all access" on svde_photo_orders
         const pct = t.total > 0 ? Math.min(100, Math.round((t.paid / t.total) * 100)) : 0;
         const badge = t.status === 'PAID' ? 'bg-emerald-100 text-emerald-700' : t.status === 'PARTIAL' ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-700';
         const barColor = t.status === 'PAID' ? 'bg-emerald-500' : t.status === 'PARTIAL' ? 'bg-amber-500' : 'bg-rose-500';
+        const pays = o.payments || [];
 
         const card = document.createElement('div');
         card.className = 'bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col justify-between gap-4 hover:shadow-md transition';
@@ -1365,7 +1406,7 @@ create policy "Allow all access" on svde_photo_orders
             <div class="mt-3">
               <div class="flex justify-between text-[11px] font-bold text-slate-500 mb-1">
                 <span>Payment Progress (${pct}%)</span>
-                <span>${(o.payments || []).length} Inst.</span>
+                <span>${pays.length} Inst.</span>
               </div>
               <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
                 <div class="h-full ${barColor} rounded-full transition-all" style="width:${pct}%"></div>
@@ -1377,10 +1418,27 @@ create policy "Allow all access" on svde_photo_orders
               <div><p class="text-[10px] font-bold text-emerald-600 uppercase">Paid</p><p class="text-sm font-extrabold text-emerald-700">${fmtINR(t.paid)}</p></div>
               <div><p class="text-[10px] font-bold text-rose-600 uppercase">Due</p><p class="text-sm font-extrabold text-rose-600">${fmtINR(t.balance)}</p></div>
             </div>
+
+            ${pays.length > 0 ? `
+              <details class="mt-3 pt-2 border-t border-slate-100 text-xs">
+                <summary class="cursor-pointer font-bold text-indigo-900 hover:text-amber-600 select-none">View Installment History (${pays.length})</summary>
+                <div class="mt-2 space-y-1.5 max-h-32 overflow-y-auto pr-1">
+                  ${pays.map(p => `
+                    <div class="flex justify-between items-center bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-100">
+                      <div>
+                        <span class="font-semibold text-slate-700">${p.date}</span>
+                        <span class="text-slate-400"> &bull; ${p.note || 'Installment'} (${p.mode})</span>
+                      </div>
+                      <span class="font-bold text-emerald-700">${fmtINR(p.amount)}</span>
+                    </div>
+                  `).join('')}
+                </div>
+              </details>
+            ` : ''}
           </div>
 
           <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100">
-            <button onclick="openInstallmentModal('${o.id}')" class="flex-1 py-2 px-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold transition">+ Pay</button>
+            <button onclick="openInstallmentModal('${o.id}')" class="flex-1 py-2 px-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold transition">+ Add Payment</button>
             <button onclick="openPrintModal('${o.id}')" class="flex-1 py-2 px-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-900 text-xs font-bold transition">Invoice</button>
             <button onclick="shareWhatsApp('${o.id}')" title="WhatsApp" class="p-2 rounded-xl bg-green-50 hover:bg-green-100 text-green-700 transition"><i class="fa-brands fa-whatsapp text-sm"></i></button>
             <button onclick="editOrder('${o.id}')" title="Edit" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition"><i class="fa-solid fa-pen text-xs"></i></button>
@@ -1392,7 +1450,17 @@ create policy "Allow all access" on svde_photo_orders
     }
 
     document.getElementById('orders-search').addEventListener('input', renderOrders);
-    document.getElementById('orders-status-filter').addEventListener('change', renderOrders);
+    document.querySelectorAll('.status-pill-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentOrderStatusFilter = btn.dataset.status;
+        document.querySelectorAll('.status-pill-btn').forEach(b => {
+          b.className = b.dataset.status === currentOrderStatusFilter
+            ? 'status-pill-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-950 text-amber-400 transition'
+            : 'status-pill-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+        });
+        renderOrders();
+      });
+    });
 
     function editOrder(id) {
       const o = orders.find(x => x.id === id);
@@ -1407,6 +1475,7 @@ create policy "Allow all access" on svde_photo_orders
       document.getElementById('bill-phone').value = o.phone;
       document.getElementById('bill-event-type').value = o.eventType;
       document.getElementById('bill-venue').value = o.venue || '';
+      document.getElementById('bill-notes').value = o.notes || '';
       document.getElementById('bill-discount').value = o.discount || 0;
       currentItems = JSON.parse(JSON.stringify(o.items || []));
       currentInstallments = JSON.parse(JSON.stringify(o.payments || []));
@@ -1443,7 +1512,7 @@ create policy "Allow all access" on svde_photo_orders
       document.getElementById('dues-grand-total').textContent = fmtINR(grandDue);
 
       if (dueOrders.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-slate-400 font-medium">🎉 All clients are fully paid! No pending dues.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-slate-400 font-medium">All clients are fully paid! No pending dues.</td></tr>`;
         return;
       }
 
@@ -1534,19 +1603,19 @@ create policy "Allow all access" on svde_photo_orders
         else phonepePart = amount;
       }
 
-      if (amount <= 0) return showToast('Enter a valid amount.', 'error');
+      if (amount <= 0) return showToast('Please enter a valid payment amount.', 'error');
 
       const o = orders.find(x => x.id === id);
-      if (o) {
-        if (!o.payments) o.payments = [];
-        o.payments.push({ id: Date.now(), date, note, mode, amount, cashPart, phonepePart });
-        await syncUpsertOrder(o);
-        closeInstallmentModal();
-        renderOrders();
-        renderDues();
-        renderReports();
-        showToast(`Payment of ${fmtINR(amount)} recorded!`);
-      }
+      if (!o) return;
+      if (!Array.isArray(o.payments)) o.payments = [];
+      o.payments.push({ id: Date.now(), date, note, mode, amount, cashPart, phonepePart });
+
+      await syncUpsertOrder(o);
+      closeInstallmentModal();
+      renderOrders();
+      renderDues();
+      renderReports();
+      showToast(`Payment of ${fmtINR(amount)} recorded!`);
     });
 
     // ==================== PRINT & WHATSAPP ====================
@@ -1554,10 +1623,6 @@ create policy "Allow all access" on svde_photo_orders
       const o = orders.find(x => x.id === id);
       if (!o) return;
       const t = calcTotals(o);
-
-      document.getElementById('inv-studio-name').textContent = settings.studioName;
-      document.getElementById('inv-studio-contact').textContent = `${settings.studioAddress}${settings.studioPhone ? ' • Ph: ' + settings.studioPhone : ''}`;
-      document.getElementById('inv-upi-note').textContent = settings.studioUpi ? `UPI / PhonePe: ${settings.studioUpi}` : '';
 
       document.getElementById('inv-no').textContent = o.id;
       document.getElementById('inv-bill-date').textContent = `Bill Date: ${o.billDate || todayISO()}`;
@@ -1608,8 +1673,8 @@ create policy "Allow all access" on svde_photo_orders
       const digits = (o.phone || '').replace(/\D/g, '');
       const wa = digits.length === 10 ? '91' + digits : digits;
 
-      let msg = `*${settings.studioName}*\n`;
-      msg += `📸 *Photography & Video Invoice*\n\n`;
+      let msg = `*${STUDIO_NAME}*\n`;
+      msg += `Photography & Video Invoice\n\n`;
       msg += `Invoice: *${o.id}*\n`;
       msg += `Client: *${o.customerName}*\n`;
       msg += `Event: *${o.eventType}* (${o.eventDate})\n`;
@@ -1624,13 +1689,11 @@ create policy "Allow all access" on svde_photo_orders
         msg += `\n*Installment History:*\n`;
         o.payments.forEach(p => { msg += `- ${p.date}: ${fmtINR(p.amount)} (${p.mode}) ${p.note || ''}\n`; });
       }
-      if (settings.studioUpi && t.balance > 0) msg += `\nPay Balance via UPI: *${settings.studioUpi}*\n`;
-      msg += `\nThank you for choosing ${settings.studioName}! 🙏`;
+      msg += `\nThank you for choosing ${STUDIO_NAME}!`;
       window.open(`https://wa.me/${wa}?text=${encodeURIComponent(msg)}`, '_blank');
     }
 
     // ==================== REPORTS ====================
-    let repMonth = currentMonthISO();
     function renderReports() {
       const fOrders = repMonth ? orders.filter(o => (o.eventDate || '').startsWith(repMonth)) : orders;
       let bus = 0, col = 0, pend = 0, pCnt = 0, cash = 0, phonepe = 0;
@@ -1682,107 +1745,8 @@ create policy "Allow all access" on svde_photo_orders
     document.getElementById('report-month').addEventListener('change', (e) => { repMonth = e.target.value; renderReports(); });
     document.getElementById('report-all-btn').addEventListener('click', () => { repMonth = ''; document.getElementById('report-month').value = ''; renderReports(); });
 
-    // ==================== SETTINGS ====================
-    function populateSettings() {
-      document.getElementById('set-studio-name').value = settings.studioName;
-      document.getElementById('set-studio-phone').value = settings.studioPhone;
-      document.getElementById('set-studio-address').value = settings.studioAddress;
-      document.getElementById('set-studio-upi').value = settings.studioUpi || '';
-      document.getElementById('set-login-user').value = settings.username;
-      document.getElementById('set-login-pass').value = settings.password;
-      document.getElementById('set-sb-url').value = sbCfg.url || '';
-      document.getElementById('set-sb-key').value = sbCfg.key || '';
-    }
-
-    document.getElementById('studio-settings-form').addEventListener('submit', (e) => {
-      e.preventDefault();
-      settings.studioName = document.getElementById('set-studio-name').value.trim();
-      settings.studioPhone = document.getElementById('set-studio-phone').value.trim();
-      settings.studioAddress = document.getElementById('set-studio-address').value.trim();
-      settings.studioUpi = document.getElementById('set-studio-upi').value.trim();
-      localStorage.setItem(K_SETTINGS, JSON.stringify(settings));
-      applyStudioBranding();
-      showToast('Studio details saved!');
-    });
-
-    document.getElementById('password-settings-form').addEventListener('submit', (e) => {
-      e.preventDefault();
-      settings.username = document.getElementById('set-login-user').value.trim();
-      settings.password = document.getElementById('set-login-pass').value.trim();
-      localStorage.setItem(K_SETTINGS, JSON.stringify(settings));
-      showToast('Login credentials updated!');
-    });
-
-    document.getElementById('supabase-settings-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      sbCfg.url = document.getElementById('set-sb-url').value.trim();
-      sbCfg.key = document.getElementById('set-sb-key').value.trim();
-      localStorage.setItem(K_SB, JSON.stringify(sbCfg));
-      if (initSupabase()) {
-        showToast('Connecting to Supabase...');
-        await syncFetchFromSupabase();
-      }
-    });
-
-    document.getElementById('sync-now-btn').addEventListener('click', () => {
-      if (!sbClient) return showToast('Configure Supabase first.', 'error');
-      syncFetchFromSupabase();
-      showToast('Syncing with cloud...');
-    });
-
-    document.getElementById('clear-sb-btn').addEventListener('click', () => {
-      sbCfg = { url: '', key: '' };
-      localStorage.removeItem(K_SB);
-      populateSettings();
-      initSupabase();
-      showToast('Disconnected from Supabase. Using localStorage.');
-    });
-
-    document.getElementById('copy-sql-btn').addEventListener('click', () => {
-      const ta = document.createElement('textarea');
-      ta.value = SUPABASE_SQL;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      ta.remove();
-      showToast('Supabase SQL script copied!');
-    });
-
-    document.getElementById('export-json-btn').addEventListener('click', () => {
-      const blob = new Blob([JSON.stringify(orders, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `svde-orders-backup-${todayISO()}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('Backup JSON exported!');
-    });
-
-    document.getElementById('import-json-input').addEventListener('change', (e) => {
-      const f = e.target.files[0];
-      if (!f) return;
-      const r = new FileReader();
-      r.onload = (ev) => {
-        try {
-          const parsed = JSON.parse(ev.target.result);
-          if (Array.isArray(parsed)) {
-            orders = parsed;
-            saveLocalOrders();
-            renderOrders();
-            renderDues();
-            showToast(`Restored ${orders.length} orders!`);
-          } else showToast('Invalid JSON format.', 'error');
-        } catch { showToast('Failed to read JSON file.', 'error'); }
-      };
-      r.readAsText(f);
-      e.target.value = '';
-    });
-
     // ==================== INIT ====================
-    let initialized = false;
     function initApp() {
-      initSupabase();
       updateBadges();
       if (!initialized) {
         renderPresets();
@@ -1791,7 +1755,10 @@ create policy "Allow all access" on svde_photo_orders
         switchTab('new-bill');
         initialized = true;
       }
-      if (sbClient) syncFetchFromSupabase();
+      if (sbClient) {
+        syncFetchOrders();
+        syncFetchUsers();
+      }
     }
 
     window.addEventListener('DOMContentLoaded', checkAuth);
