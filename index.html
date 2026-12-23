@@ -107,7 +107,7 @@
 
         <div id="login-error" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl p-3 flex items-center gap-2">
           <i class="fa-solid fa-circle-exclamation"></i>
-          <span>Invalid username or password. Default: admin / 1234</span>
+          <span>Invalid username or password. Please try again.</span>
         </div>
 
         <button type="submit" id="login-submit-btn"
@@ -865,34 +865,40 @@
     }
 
     function orderToRow(o) {
+      const t = calcTotals(o);
       return {
         id: o.id,
-        bill_date: o.billDate,
-        event_date: o.eventDate,
-        customer_name: o.customerName,
-        phone: o.phone,
-        event_type: o.eventType,
-        venue: o.venue || '',
-        notes: o.notes || '',
-        discount: Number(o.discount) || 0,
+        invoice_no: o.id,
+        customer_name: o.customerName || '',
+        customer_phone: o.phone || '',
+        event_type: o.eventType || 'Wedding',
+        event_date: o.eventDate || todayISO(),
+        event_location: o.venue || '',
         items: o.items || [],
-        payments: o.payments || []
+        subtotal: t.subtotal,
+        discount: t.discount,
+        total: t.total,
+        installments: o.payments || [],
+        paid: t.paid,
+        balance: t.balance,
+        notes: o.notes || '',
+        updated_at: new Date().toISOString()
       };
     }
 
     function rowToOrder(r) {
       return {
-        id: r.id,
-        billDate: r.bill_date || todayISO(),
+        id: r.invoice_no || r.id,
+        billDate: r.created_at ? String(r.created_at).split('T')[0] : todayISO(),
         eventDate: r.event_date || todayISO(),
         customerName: r.customer_name || '',
-        phone: r.phone || '',
+        phone: r.customer_phone || r.phone || '',
         eventType: r.event_type || 'Wedding',
-        venue: r.venue || '',
+        venue: r.event_location || r.venue || '',
         notes: r.notes || '',
         discount: Number(r.discount) || 0,
         items: Array.isArray(r.items) ? r.items : [],
-        payments: Array.isArray(r.payments) ? r.payments : []
+        payments: Array.isArray(r.installments) ? r.installments : (Array.isArray(r.payments) ? r.payments : [])
       };
     }
 
@@ -900,12 +906,17 @@
       if (!sbClient) return;
       try {
         const { data, error } = await sbClient.from('svde_users').select('username, password, role, full_name');
-        if (error) throw error;
+        if (error) {
+          console.error('Supabase fetch users error:', error);
+          throw error;
+        }
         if (Array.isArray(data) && data.length > 0) {
           users = data;
           saveLocalUsers();
         }
-      } catch (e) { /* silently fallback to local cached users */ }
+      } catch (e) {
+        console.error('syncFetchUsers failed (using local cache):', e);
+      }
     }
 
     async function syncUpsertUser(userObj) {
@@ -915,13 +926,16 @@
       saveLocalUsers();
       if (!sbClient) return;
       try {
-        await sbClient.from('svde_users').upsert({
+        const { error } = await sbClient.from('svde_users').upsert({
           username: userObj.username,
           password: userObj.password,
           role: userObj.role || 'staff',
           full_name: userObj.full_name || userObj.username
         }, { onConflict: 'username' });
-      } catch (e) { /* local cache already updated */ }
+        if (error) console.error('Supabase upsert user error:', error);
+      } catch (e) {
+        console.error('syncUpsertUser failed (saved locally):', e);
+      }
     }
 
     async function syncFetchOrders() {
@@ -929,7 +943,10 @@
       const badge = document.getElementById('sync-status-badge');
       try {
         const { data, error } = await sbClient.from('svde_photo_orders').select('*').order('created_at', { ascending: false });
-        if (error) throw error;
+        if (error) {
+          console.error('Supabase fetch orders error:', error);
+          throw error;
+        }
         if (Array.isArray(data)) {
           orders = data.map(rowToOrder);
           saveLocalOrders();
@@ -939,7 +956,30 @@
           renderReports();
         }
       } catch (e) {
-        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Offline`;
+        console.error('syncFetchOrders failed (using local cache):', e);
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Local`;
+      }
+    }
+
+    async function syncUpsertOrder(order) {
+      saveLocalOrders();
+      if (!sbClient) return;
+      try {
+        const { error } = await sbClient.from('svde_photo_orders').upsert(orderToRow(order), { onConflict: 'id' });
+        if (error) console.error('Supabase upsert order error:', error);
+      } catch (e) {
+        console.error('syncUpsertOrder failed (saved locally):', e);
+      }
+    }
+
+    async function syncDeleteOrder(id) {
+      saveLocalOrders();
+      if (!sbClient) return;
+      try {
+        const { error } = await sbClient.from('svde_photo_orders').delete().eq('id', id);
+        if (error) console.error('Supabase delete order error:', error);
+      } catch (e) {
+        console.error('syncDeleteOrder failed (deleted locally):', e);
       }
     }
 
