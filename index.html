@@ -113,6 +113,12 @@
           <span>Invalid username or password. Please try again.</span>
         </div>
 
+        <div class="flex justify-end -mt-2">
+          <button type="button" id="open-forgot-pwd-btn" class="text-xs font-semibold text-indigo-900 hover:text-amber-600 transition">
+            Forgot Password?
+          </button>
+        </div>
+
         <button type="submit" id="login-submit-btn"
           class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-900 to-indigo-950 hover:from-indigo-800 hover:to-indigo-900 text-amber-400 font-bold text-sm shadow-lg shadow-indigo-950/25 transition flex items-center justify-center gap-2">
           <i class="fa-solid fa-right-to-bracket"></i>
@@ -126,10 +132,56 @@
     </div>
   </div>
 
+  <!-- Forgot Password Modal -->
+  <div id="forgot-pwd-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/70 backdrop-blur-sm no-print">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden">
+      <div class="p-5 bg-indigo-950 text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold">Reset Password</h3>
+          <p class="text-xs text-amber-400">Verify with your Studio Mobile Number</p>
+        </div>
+        <button type="button" onclick="closeForgotPwdModal()" class="w-8 h-8 rounded-lg hover:bg-white/10 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form id="forgot-pwd-form" class="p-5 space-y-3.5" autocomplete="off">
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Username *</label>
+          <input id="fp-username" type="text" required placeholder="e.g. admin" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-amber-500" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Registered Studio Email *</label>
+          <div class="flex gap-2">
+            <input id="fp-email" type="email" required placeholder="e.g. srivarshaevents@gmail.com" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-amber-500" />
+            <button type="button" id="fp-send-otp-btn" class="px-3 py-2 rounded-xl bg-indigo-950 hover:bg-indigo-900 text-amber-400 text-xs font-bold whitespace-nowrap transition">
+              Send OTP
+            </button>
+          </div>
+          <p id="fp-otp-hint" class="hidden text-[10px] font-semibold text-emerald-700 mt-1"></p>
+        </div>
+        <div id="fp-otp-section" class="hidden space-y-3.5 pt-1 border-t border-slate-100">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Enter 6-Digit OTP *</label>
+            <input id="fp-otp-input" type="text" maxlength="6" placeholder="123456" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono tracking-widest text-center outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">New Password / PIN *</label>
+            <input id="fp-new-pwd" type="password" placeholder="Enter new password" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+        </div>
+        <div id="fp-error" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl p-2.5"></div>
+        <div class="flex gap-2 pt-1">
+          <button type="button" onclick="closeForgotPwdModal()" class="flex-1 py-2.5 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50">Cancel</button>
+          <button type="submit" id="fp-reset-submit-btn" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow">Reset Password</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- ==================== 2. MAIN APPLICATION ==================== -->
   <div id="main-app" class="hidden min-h-screen flex flex-col">
 
-    <!-- Header & Navigation (4 Tabs Only) -->
+    <!-- Header & Navigation (5 Tabs) -->
     <header class="bg-indigo-950 text-white sticky top-0 z-30 shadow-lg border-b border-amber-500/20 no-print">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex items-center justify-between h-16">
@@ -149,20 +201,24 @@
             </div>
           </div>
 
-          <!-- Desktop Nav (4 Tabs) -->
+          <!-- Desktop Nav (5 Tabs) -->
           <nav class="hidden lg:flex items-center gap-1 bg-indigo-900/70 p-1 rounded-xl border border-white/10">
-            <button type="button" data-tab="new-bill" class="nav-tab-btn px-3.5 py-2 rounded-lg text-xs font-bold transition flex items-center gap-2">
+            <button type="button" data-tab="new-bill" class="nav-tab-btn px-3 py-2 rounded-lg text-xs font-bold transition flex items-center gap-2">
               <i class="fa-solid fa-file-invoice"></i><span>New Bill</span>
             </button>
-            <button type="button" data-tab="events" class="nav-tab-btn px-3.5 py-2 rounded-lg text-xs font-bold transition flex items-center gap-2">
+            <button type="button" data-tab="quotation" class="nav-tab-btn px-3 py-2 rounded-lg text-xs font-bold transition flex items-center gap-2">
+              <i class="fa-solid fa-file-signature"></i><span>Quotation</span>
+              <span id="badge-quotes-count" class="px-1.5 py-0.5 rounded-full text-[10px] bg-white/15">0</span>
+            </button>
+            <button type="button" data-tab="events" class="nav-tab-btn px-3 py-2 rounded-lg text-xs font-bold transition flex items-center gap-2">
               <i class="fa-solid fa-calendar-check"></i><span>Events</span>
               <span id="badge-events-count" class="px-1.5 py-0.5 rounded-full text-[10px] bg-white/15">0</span>
             </button>
-            <button type="button" data-tab="dues" class="nav-tab-btn px-3.5 py-2 rounded-lg text-xs font-bold transition flex items-center gap-2">
+            <button type="button" data-tab="dues" class="nav-tab-btn px-3 py-2 rounded-lg text-xs font-bold transition flex items-center gap-2">
               <i class="fa-solid fa-hand-holding-dollar"></i><span>Dues</span>
               <span id="badge-dues-count" class="px-1.5 py-0.5 rounded-full text-[10px] bg-rose-500 text-white">0</span>
             </button>
-            <button type="button" data-tab="reports" class="nav-tab-btn px-3.5 py-2 rounded-lg text-xs font-bold transition flex items-center gap-2">
+            <button type="button" data-tab="reports" class="nav-tab-btn px-3 py-2 rounded-lg text-xs font-bold transition flex items-center gap-2">
               <i class="fa-solid fa-chart-pie"></i><span>Reports</span>
             </button>
           </nav>
@@ -186,6 +242,10 @@
         <div class="flex lg:hidden items-center gap-1 pb-2.5 overflow-x-auto">
           <button type="button" data-tab="new-bill" class="nav-tab-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5">
             <i class="fa-solid fa-file-invoice"></i><span>New Bill</span>
+          </button>
+          <button type="button" data-tab="quotation" class="nav-tab-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5">
+            <i class="fa-solid fa-file-signature"></i><span>Quotation</span>
+            <span id="badge-quotes-mobile" class="px-1.5 py-0.2 rounded-full text-[10px] bg-white/15">0</span>
           </button>
           <button type="button" data-tab="events" class="nav-tab-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5">
             <i class="fa-solid fa-calendar-check"></i><span>Events</span>
@@ -257,6 +317,9 @@
                     <option value="Haldi &amp; Mehndi">Haldi &amp; Mehndi</option>
                     <option value="Birthday Event">Birthday Event</option>
                     <option value="Pre-Wedding Shoot">Pre-Wedding Shoot</option>
+                    <option value="Ear Piercing">Ear Piercing</option>
+                    <option value="Half Saree">Half Saree</option>
+                    <option value="House Warming">House Warming</option>
                     <option value="Other">Other</option>
                   </select>
                 </div>
@@ -283,7 +346,7 @@
                 </button>
               </div>
 
-              <!-- 8 Quick Preset Buttons -->
+              <!-- Quick Preset Buttons -->
               <div id="preset-buttons" class="flex flex-wrap gap-1.5"></div>
 
               <!-- Editable Line Items Table -->
@@ -292,7 +355,7 @@
                   <thead>
                     <tr class="border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase">
                       <th class="py-2 pr-2 w-1/2">Description</th>
-                      <th class="py-2 px-2 text-center w-20">Qty</th>
+                      <th class="py-2 px-2 text-center w-24">Qty &amp; Sheets</th>
                       <th class="py-2 px-2 text-right w-28">Rate (₹)</th>
                       <th class="py-2 px-2 text-right w-28">Amount</th>
                       <th class="py-2 pl-2 w-10"></th>
@@ -373,7 +436,189 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 2: EVENTS (LIST / TABLE VIEW) ==================== -->
+      <!-- ==================== TAB 2: PACKAGE QUOTATION ==================== -->
+      <section id="tab-quotation" class="tab-content hidden tab-fade space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 id="quote-form-heading" class="text-xl sm:text-2xl font-extrabold text-indigo-950">Client Package Quotation</h2>
+            <p class="text-sm text-slate-500">Create photography package estimates, print A4 quotations, share on WhatsApp, or convert to a bill.</p>
+          </div>
+          <button type="button" id="reset-quote-btn" class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 transition flex items-center gap-2 w-fit">
+            <i class="fa-solid fa-rotate-left"></i><span>Clear / New Quotation</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Left Form (8 cols) -->
+          <form id="quote-form" class="lg:col-span-8 space-y-6">
+            <input type="hidden" id="editing-quote-id" value="" />
+
+            <!-- Client & Event Info -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+              <h3 class="text-sm font-extrabold text-indigo-950 uppercase tracking-wider mb-4 flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center"><i class="fa-solid fa-file-signature"></i></span>
+                Quotation &amp; Client Details
+              </h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Quotation No</label>
+                  <input id="quote-no" type="text" readonly class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-indigo-950 font-mono text-sm font-bold" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Quote Date <span class="text-rose-500">*</span></label>
+                  <input id="quote-date" type="date" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 outline-none text-sm" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Valid Until</label>
+                  <input id="quote-valid-until" type="date" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 outline-none text-sm" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Client Name <span class="text-rose-500">*</span></label>
+                  <input id="quote-customer-name" type="text" required placeholder="e.g. Ramesh Goud" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 outline-none text-sm" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Phone Number <span class="text-rose-500">*</span></label>
+                  <input id="quote-phone" type="tel" required placeholder="10-digit mobile" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 outline-none text-sm" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Event Type</label>
+                  <select id="quote-event-type" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 outline-none text-sm bg-white">
+                    <option value="Wedding">Wedding</option>
+                    <option value="Reception">Reception</option>
+                    <option value="Haldi &amp; Mehndi">Haldi &amp; Mehndi</option>
+                    <option value="Birthday Event">Birthday Event</option>
+                    <option value="Pre-Wedding Shoot">Pre-Wedding Shoot</option>
+                    <option value="Ear Piercing">Ear Piercing</option>
+                    <option value="Half Saree">Half Saree</option>
+                    <option value="House Warming">House Warming</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Expected Event Date</label>
+                  <input id="quote-event-date" type="date" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 outline-none text-sm" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Event Venue / Location</label>
+                  <input id="quote-venue" type="text" placeholder="e.g. Chennur, Telangana" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 outline-none text-sm" />
+                </div>
+                <div class="sm:col-span-2 lg:col-span-3">
+                  <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Package Terms / Notes</label>
+                  <input id="quote-notes" type="text" placeholder="e.g. 30% booking advance required. Drone depends on weather permissions." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 outline-none text-sm" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Package Items -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <h3 class="text-sm font-extrabold text-indigo-950 uppercase tracking-wider flex items-center gap-2">
+                  <span class="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-900 flex items-center justify-center"><i class="fa-solid fa-layer-group"></i></span>
+                  Package Items &amp; Deliverables
+                </h3>
+                <button type="button" id="add-quote-item-btn" class="px-3 py-1.5 rounded-lg bg-indigo-950 hover:bg-indigo-900 text-amber-400 text-xs font-bold transition flex items-center gap-1.5 w-fit">
+                  <i class="fa-solid fa-plus"></i><span>Add Package Item</span>
+                </button>
+              </div>
+
+              <!-- Quick Presets -->
+              <div id="quote-preset-buttons" class="flex flex-wrap gap-1.5"></div>
+
+              <!-- Editable Table -->
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-sm min-w-[520px]">
+                  <thead>
+                    <tr class="border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase">
+                      <th class="py-2 pr-2 w-1/2">Package / Service Description</th>
+                      <th class="py-2 px-2 text-center w-24">Qty &amp; Sheets</th>
+                      <th class="py-2 px-2 text-right w-28">Rate (₹)</th>
+                      <th class="py-2 px-2 text-right w-28">Amount</th>
+                      <th class="py-2 pl-2 w-10"></th>
+                    </tr>
+                  </thead>
+                  <tbody id="quote-items-tbody" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+
+              <!-- Discount & Estimate Total -->
+              <div class="flex flex-col sm:flex-row sm:items-center justify-end gap-4 pt-3 border-t border-slate-100">
+                <div class="flex items-center gap-2">
+                  <label for="quote-discount" class="text-xs font-bold text-slate-600 uppercase">Package Discount (₹)</label>
+                  <input id="quote-discount" type="number" min="0" value="0" class="w-28 px-3 py-1.5 rounded-xl border border-slate-300 text-sm font-bold text-right outline-none focus:ring-2 focus:ring-amber-500" />
+                </div>
+                <div class="text-right">
+                  <span class="text-[11px] font-bold text-slate-400 uppercase block">Estimated Total</span>
+                  <span id="quote-form-total" class="text-xl font-extrabold text-indigo-950">₹0</span>
+                </div>
+              </div>
+            </div>
+          </form>
+
+          <!-- Right Sticky Summary (4 cols) -->
+          <div class="lg:col-span-4 lg:sticky lg:top-24 space-y-4">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+              <div class="bg-indigo-950 p-4 text-white flex items-center justify-between">
+                <div>
+                  <p class="text-[10px] font-bold text-amber-400 uppercase tracking-wider">Quotation Summary</p>
+                  <p id="q-preview-no" class="font-mono text-sm font-extrabold">SVDE-QT-001</p>
+                </div>
+                <i class="fa-solid fa-file-contract text-amber-400 text-xl"></i>
+              </div>
+
+              <div class="p-5 space-y-3 text-sm">
+                <div class="pb-3 border-b border-slate-100">
+                  <p id="q-preview-customer" class="font-extrabold text-slate-900">New Client</p>
+                  <p class="text-xs text-slate-500"><span id="q-preview-event">Wedding</span> &bull; <span id="q-preview-date">-</span></p>
+                  <p class="text-xs text-slate-400 mt-1"><span id="q-preview-count">0</span> package item(s)</p>
+                </div>
+
+                <div class="space-y-1.5">
+                  <div class="flex justify-between text-slate-600"><span>Subtotal</span><span id="q-preview-subtotal" class="font-semibold">₹0</span></div>
+                  <div class="flex justify-between text-slate-600"><span>Discount</span><span id="q-preview-discount" class="font-semibold text-amber-700">- ₹0</span></div>
+                  <div class="flex justify-between text-base font-extrabold text-indigo-950 pt-2 border-t border-slate-200"><span>Estimated Total</span><span id="q-preview-total">₹0</span></div>
+                </div>
+
+                <div class="pt-3 space-y-2">
+                  <button type="submit" form="quote-form" class="w-full py-3 rounded-xl bg-indigo-950 hover:bg-indigo-900 text-amber-400 font-extrabold text-sm shadow-md transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-floppy-disk"></i><span id="save-quote-btn-text">Save Quotation</span>
+                  </button>
+                  <button type="button" id="save-and-print-quote-btn" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-indigo-950 font-extrabold text-xs shadow-sm transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-print"></i><span>Save &amp; Print A4 Quotation</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Saved Quotations Table -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <h3 class="text-sm font-extrabold text-indigo-950 uppercase tracking-wider">Saved Quotations</h3>
+            <div class="relative w-full sm:w-72">
+              <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400"><i class="fa-solid fa-magnifying-glass text-xs"></i></span>
+              <input id="quotes-search" type="text" placeholder="Search quotations..." class="w-full pl-8 pr-3 py-1.5 rounded-xl border border-slate-300 text-xs outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm min-w-[760px]">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase">
+                  <th class="py-3 px-4">Quote No</th>
+                  <th class="py-3 px-4">Client &amp; Phone</th>
+                  <th class="py-3 px-4">Event Type &amp; Date</th>
+                  <th class="py-3 px-4 text-right">Estimate</th>
+                  <th class="py-3 px-4">Valid Until</th>
+                  <th class="py-3 px-4 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="quotes-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: EVENTS (LIST / TABLE VIEW) ==================== -->
       <section id="tab-events" class="tab-content hidden tab-fade space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
@@ -431,7 +676,7 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 3: DUES (INSTALLMENTS) ==================== -->
+      <!-- ==================== TAB 4: DUES (INSTALLMENTS) ==================== -->
       <section id="tab-dues" class="tab-content hidden tab-fade space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
@@ -463,7 +708,7 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 4: REPORTS (MONTHLY REPORTS + BACKUP) ==================== -->
+      <!-- ==================== TAB 5: REPORTS (MONTHLY REPORTS + BACKUP) ==================== -->
       <section id="tab-reports" class="tab-content hidden tab-fade space-y-6">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div>
@@ -562,34 +807,45 @@
           </button>
         </form>
 
-        <!-- Staff Users Form -->
-        <form id="user-save-form" class="space-y-3 pt-2 border-t border-slate-200">
-          <h4 class="text-[11px] font-bold text-indigo-950 uppercase">Add / Update User</h4>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Username *</label>
-              <input id="um-username" type="text" required placeholder="e.g. staff1" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-amber-500" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Password *</label>
-              <input id="um-password" type="text" required placeholder="New Password" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-amber-500" />
-            </div>
+        <!-- Studio Mobile Number Settings -->
+        <form id="phone-save-form" class="p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-200 space-y-2.5">
+          <div class="flex items-center gap-2 text-xs font-extrabold text-indigo-950 uppercase">
+            <i class="fa-solid fa-address-card text-indigo-700"></i>
+            <span>Studio Contact Details</span>
           </div>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Full Name</label>
-              <input id="um-fullname" type="text" placeholder="e.g. Ravi Kumar" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-amber-500" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Role</label>
-              <select id="um-role" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white outline-none focus:ring-2 focus:ring-amber-500">
-                <option value="admin">Admin</option>
-                <option value="staff">Staff</option>
-              </select>
-            </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Mobile Number 1 (Primary)</label>
+            <input id="setting-studio-phone" type="tel" placeholder="e.g. 9876543210" class="w-full px-3 py-2 rounded-xl border border-indigo-300 bg-white text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
-          <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-950 hover:bg-indigo-900 text-amber-400 text-xs font-extrabold transition">
-            Save / Update User
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Mobile Number 2 (Optional)</label>
+            <input id="setting-studio-phone2" type="tel" placeholder="e.g. 9123456789" class="w-full px-3 py-2 rounded-xl border border-indigo-300 bg-white text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Email ID (Optional)</label>
+            <input id="setting-studio-email" type="email" placeholder="e.g. srivarshaevents@gmail.com" class="w-full px-3 py-2 rounded-xl border border-indigo-300 bg-white text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <button type="submit" class="w-full py-2 rounded-xl bg-indigo-950 hover:bg-indigo-900 text-amber-400 text-xs font-extrabold transition">
+            Save Contact Details
+          </button>
+        </form>
+
+        <!-- Change Password Form -->
+        <form id="change-pwd-form" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+          <div class="flex items-center gap-2 text-xs font-extrabold text-indigo-950 uppercase">
+            <i class="fa-solid fa-key text-emerald-600"></i>
+            <span>Change Password</span>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">New Password / PIN</label>
+            <input id="cp-new-password" type="password" required placeholder="Enter new password" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Confirm New Password</label>
+            <input id="cp-confirm-password" type="password" required placeholder="Re-enter new password" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <button type="submit" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition">
+            Update Password
           </button>
         </form>
 
@@ -706,11 +962,11 @@
     </div>
   </div>
 
-  <!-- ==================== 6. PRINTABLE A4 INVOICE MODAL ==================== -->
+  <!-- ==================== 6. PRINTABLE A4 INVOICE / QUOTATION MODAL ==================== -->
   <div id="print-modal-overlay" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/75 backdrop-blur-sm p-4 sm:p-6">
     <div class="max-w-3xl mx-auto">
       <div class="flex items-center justify-between mb-3 no-print">
-        <span class="text-white text-sm font-bold">A4 Invoice Preview</span>
+        <span id="print-modal-title" class="text-white text-sm font-bold">A4 Invoice Preview</span>
         <div class="flex items-center gap-2">
           <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-indigo-950 text-xs font-extrabold shadow flex items-center gap-2">
             <i class="fa-solid fa-print"></i> Print / Save PDF
@@ -724,18 +980,19 @@
           <div>
             <h1 class="text-2xl sm:text-3xl font-extrabold text-indigo-950 tracking-tight">Sri Varsha Digital Events</h1>
             <p class="text-xs font-semibold text-amber-600 uppercase tracking-wider mt-0.5">Wedding &amp; Event Photography &bull; Cinematic Video &bull; Albums</p>
-            <p class="text-xs text-slate-500 mt-1">Chennur, Telangana &bull; Ph: 9876543210</p>
+            <p id="inv-studio-contact" class="text-xs text-slate-500 mt-1">Chennur, Telangana &bull; Ph: 9542075181, 8074211856</p>
           </div>
           <div class="sm:text-right">
-            <span class="inline-block px-3 py-1 rounded-lg bg-indigo-950 text-amber-400 text-[10px] font-extrabold uppercase tracking-widest mb-1.5">Event Invoice</span>
+            <span id="inv-doc-badge" class="inline-block px-3 py-1 rounded-lg bg-indigo-950 text-amber-400 text-[10px] font-extrabold uppercase tracking-widest mb-1.5">Event Invoice</span>
             <p id="inv-no" class="text-sm font-mono font-extrabold text-slate-900">SVDE-2026-001</p>
             <p id="inv-bill-date" class="text-xs text-slate-500">Bill Date: -</p>
+            <p id="inv-valid-date" class="hidden text-xs text-amber-700 font-semibold"></p>
           </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 py-5 border-b border-slate-200 text-sm">
           <div>
-            <p class="text-[10px] font-bold text-slate-400 uppercase mb-1">Bill To</p>
+            <p id="inv-to-label" class="text-[10px] font-bold text-slate-400 uppercase mb-1">Bill To</p>
             <p id="inv-cust-name" class="text-base font-extrabold text-indigo-950">-</p>
             <p id="inv-cust-phone" class="text-xs text-slate-600">-</p>
           </div>
@@ -751,7 +1008,7 @@
           <table class="w-full text-left border-collapse text-sm">
             <thead>
               <tr class="border-b-2 border-slate-200 text-[11px] font-bold text-slate-500 uppercase">
-                <th class="py-2">#</th><th class="py-2">Service Description</th><th class="py-2 text-center">Qty</th><th class="py-2 text-right">Rate</th><th class="py-2 text-right">Amount</th>
+                <th class="py-2">#</th><th class="py-2">Service Description</th><th class="py-2 text-center">Qty &amp; Sheets</th><th class="py-2 text-right">Rate</th><th class="py-2 text-right">Amount</th>
               </tr>
             </thead>
             <tbody id="inv-items-tbody" class="divide-y divide-slate-100"></tbody>
@@ -773,17 +1030,17 @@
           <div class="w-full sm:w-72 space-y-1.5 text-sm ml-auto">
             <div class="flex justify-between text-slate-600"><span>Subtotal:</span><span id="inv-subtotal" class="font-semibold">₹0</span></div>
             <div class="flex justify-between text-slate-600"><span>Discount:</span><span id="inv-discount" class="font-semibold">- ₹0</span></div>
-            <div class="flex justify-between text-base font-extrabold text-indigo-950 border-t border-slate-300 pt-2"><span>Grand Total:</span><span id="inv-total">₹0</span></div>
-            <div class="flex justify-between text-sm font-bold text-emerald-700"><span>Total Paid:</span><span id="inv-paid">₹0</span></div>
-            <div class="flex justify-between text-base font-extrabold text-rose-600 border-t border-dashed border-slate-300 pt-2"><span>Balance Due:</span><span id="inv-balance">₹0</span></div>
+            <div class="flex justify-between text-base font-extrabold text-indigo-950 border-t border-slate-300 pt-2"><span id="inv-total-label">Grand Total:</span><span id="inv-total">₹0</span></div>
+            <div id="inv-paid-row" class="flex justify-between text-sm font-bold text-emerald-700"><span>Total Paid:</span><span id="inv-paid">₹0</span></div>
+            <div id="inv-balance-row" class="flex justify-between text-base font-extrabold text-rose-600 border-t border-dashed border-slate-300 pt-2"><span>Balance Due:</span><span id="inv-balance">₹0</span></div>
           </div>
         </div>
 
         <div id="inv-notes-wrap" class="hidden mt-4 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600">
-          <span class="font-bold text-slate-800">Notes:</span> <span id="inv-notes-text"></span>
+          <span class="font-bold text-slate-800">Notes / Terms:</span> <span id="inv-notes-text"></span>
         </div>
 
-        <div class="mt-8 pt-5 border-t border-slate-200">
+        <div id="inv-history-section" class="mt-8 pt-5 border-t border-slate-200">
           <h4 class="text-[11px] font-extrabold text-indigo-950 uppercase tracking-wider mb-2.5">Date-Wise Installment Payment History</h4>
           <table class="w-full text-left border-collapse text-xs">
             <thead>
@@ -797,7 +1054,7 @@
 
         <div class="mt-10 pt-4 border-t border-slate-200 flex justify-between items-end text-[11px] text-slate-500">
           <div>
-            <p>Balance payable before final album / video delivery. Thank you!</p>
+            <p id="inv-footer-note">Balance payable before final album / video delivery. Thank you!</p>
           </div>
           <div class="text-center">
             <div class="w-36 border-b border-slate-400 mb-1"></div>
@@ -835,6 +1092,12 @@
       return todayISO().slice(0, 7);
     }
 
+    function plusDaysISO(days) {
+      const d = new Date();
+      d.setDate(d.getDate() + days);
+      return d.toISOString().split('T')[0];
+    }
+
     function escapeHtml(str) {
       return String(str || '')
         .replace(/&/g, '&amp;')
@@ -846,10 +1109,17 @@
 
     const STUDIO_NAME = 'Sri Varsha Digital Events';
     const DEFAULT_UPI_ID = 'srivarshadigitalevents@ybl';
+    const DEFAULT_STUDIO_PHONE = '9542075181';
+    const DEFAULT_STUDIO_PHONE2 = '8074211856';
+    const DEFAULT_STUDIO_EMAIL = 'Srivarshadigital@gmail.com';
     const K_EVENTS = 'svde_photo_orders_v4';
+    const K_QUOTES = 'svde_quotations_v4';
     const K_USERS = 'svde_users_cache_v4';
     const K_AUTH = 'svde_auth_session_v4';
     const K_UPI = 'svde_upi_id_v4';
+    const K_PHONE = 'svde_studio_phone_v4';
+    const K_PHONE2 = 'svde_studio_phone2_v4';
+    const K_EMAIL = 'svde_studio_email_v4';
 
     // Hardcoded silent Supabase credentials
     const SUPABASE_URL = 'https://iilrbznicvlojepfcovs.supabase.co';
@@ -861,6 +1131,9 @@
 
     const PACKAGE_PRESETS = [
       { name: 'Wedding Full Package', rate: 35000 },
+      { name: 'Bride Package (Wedding)', rate: 25000 },
+      { name: 'Groom Package (Wedding)', rate: 25000 },
+      { name: 'Bride & Groom Package (Wedding)', rate: 45000 },
       { name: 'Pre-Wedding Shoot', rate: 18000 },
       { name: 'Haldi & Mehndi', rate: 12000 },
       { name: 'Birthday Event', rate: 10000 },
@@ -870,9 +1143,90 @@
       { name: 'Drone Coverage', rate: 8000 }
     ];
 
+    // ==================== STUDIO PHONE & EMAIL HELPER ====================
+    let currentStudioPhone = DEFAULT_STUDIO_PHONE;
+    let currentStudioPhone2 = DEFAULT_STUDIO_PHONE2;
+    let currentStudioEmail = DEFAULT_STUDIO_EMAIL;
+
+    function loadStudioContact() {
+      try {
+        const p1 = localStorage.getItem(K_PHONE) || sessionStorage.getItem(K_PHONE);
+        if (p1 && p1.trim()) currentStudioPhone = p1.trim();
+        const p2 = localStorage.getItem(K_PHONE2) || sessionStorage.getItem(K_PHONE2);
+        currentStudioPhone2 = (p2 && p2.trim()) ? p2.trim() : DEFAULT_STUDIO_PHONE2;
+        const em = localStorage.getItem(K_EMAIL) || sessionStorage.getItem(K_EMAIL);
+        currentStudioEmail = (em && em.trim()) ? em.trim() : DEFAULT_STUDIO_EMAIL;
+      } catch (e) {}
+      return { phone1: currentStudioPhone, phone2: currentStudioPhone2, email: currentStudioEmail };
+    }
+
+    function formatStudioContactText() {
+      const { phone1, phone2, email } = loadStudioContact();
+      const phones = [phone1, phone2].filter(Boolean).join(', ');
+      let text = `Chennur, Telangana • Ph: ${phones}`;
+      if (email) text += ` • Email: ${email}`;
+      return text;
+    }
+
+    function updateStudioContactDOM() {
+      const contactEl = document.getElementById('inv-studio-contact');
+      if (contactEl) contactEl.textContent = formatStudioContactText();
+    }
+
+    function saveStudioContact(phone1, phone2, email) {
+      currentStudioPhone = String(phone1 || '').trim() || DEFAULT_STUDIO_PHONE;
+      currentStudioPhone2 = String(phone2 || '').trim();
+      currentStudioEmail = String(email || '').trim();
+      try {
+        localStorage.setItem(K_PHONE, currentStudioPhone);
+        localStorage.setItem(K_PHONE2, currentStudioPhone2);
+        localStorage.setItem(K_EMAIL, currentStudioEmail);
+      } catch (e) {}
+      try {
+        sessionStorage.setItem(K_PHONE, currentStudioPhone);
+        sessionStorage.setItem(K_PHONE2, currentStudioPhone2);
+        sessionStorage.setItem(K_EMAIL, currentStudioEmail);
+      } catch (e) {}
+      updateStudioContactDOM();
+      return { phone1: currentStudioPhone, phone2: currentStudioPhone2, email: currentStudioEmail };
+    }
+
+    function getStudioPhone() {
+      return loadStudioContact().phone1;
+    }
+
     // ==================== UPI QR HELPER ====================
+    let currentUpiId = DEFAULT_UPI_ID;
+
+    function loadUpiId() {
+      try {
+        const saved = localStorage.getItem(K_UPI) || sessionStorage.getItem(K_UPI);
+        if (saved && saved.trim()) {
+          currentUpiId = saved.trim();
+        }
+      } catch (e) {
+        console.warn('Could not read UPI ID from storage:', e);
+      }
+      return currentUpiId;
+    }
+
+    function saveUpiId(val) {
+      currentUpiId = String(val || '').trim() || DEFAULT_UPI_ID;
+      try {
+        localStorage.setItem(K_UPI, currentUpiId);
+      } catch (e) {
+        console.warn('localStorage blocked for UPI ID, using sessionStorage fallback:', e);
+      }
+      try {
+        sessionStorage.setItem(K_UPI, currentUpiId);
+      } catch (e) {
+        console.warn('sessionStorage blocked for UPI ID:', e);
+      }
+      return currentUpiId;
+    }
+
     function getUpiId() {
-      return localStorage.getItem(K_UPI) || DEFAULT_UPI_ID;
+      return loadUpiId();
     }
 
     function buildUpiQrUrl(amount, note) {
@@ -887,9 +1241,11 @@
     // ==================== APP STATE ====================
     let sbClient = null;
     let events = [];
+    let quotes = [];
     let users = [];
     let currentUser = null;
     let currentItems = [];
+    let currentQuoteItems = [];
     let currentInstallments = [];
     let pendingDeleteId = null;
     let currentStatusFilter = 'ALL';
@@ -919,6 +1275,19 @@
       return `SVDE-${yr}-${String(max + 1).padStart(3, '0')}`;
     }
 
+    function nextQuoteNo() {
+      const yr = new Date().getFullYear();
+      let max = 0;
+      quotes.forEach(q => {
+        const m = String(q.id).match(/(\d+)$/);
+        if (m) {
+          const n = parseInt(m[1], 10);
+          if (n > max) max = n;
+        }
+      });
+      return `SVDE-QT-${yr}-${String(max + 1).padStart(3, '0')}`;
+    }
+
     function calcTotals(o) {
       const subtotal = (o.items || []).reduce((s, it) => s + (Number(it.qty) || 0) * (Number(it.rate) || 0), 0);
       const discount = Number(o.discount) || 0;
@@ -935,43 +1304,39 @@
     function loadLocalCache() {
       try {
         events = JSON.parse(localStorage.getItem(K_EVENTS)) || [];
-      } catch (e) {
-        console.error('Error reading local events:', e);
-        events = [];
-      }
+      } catch (e) { events = []; }
+      try {
+        quotes = JSON.parse(localStorage.getItem(K_QUOTES)) || [];
+      } catch (e) { quotes = []; }
       try {
         const cached = JSON.parse(localStorage.getItem(K_USERS));
         users = Array.isArray(cached) && cached.length > 0 ? cached : [...DEFAULT_USERS];
-      } catch (e) {
-        console.error('Error reading local users:', e);
-        users = [...DEFAULT_USERS];
-      }
+      } catch (e) { users = [...DEFAULT_USERS]; }
       if (!users.some(u => String(u.username).toLowerCase() === 'admin')) {
         users.unshift({ ...DEFAULT_USERS[0] });
       }
     }
 
     function saveLocalEvents() {
-      try {
-        localStorage.setItem(K_EVENTS, JSON.stringify(events));
-      } catch (e) {
-        console.error('Error saving local events:', e);
-      }
+      try { localStorage.setItem(K_EVENTS, JSON.stringify(events)); } catch (e) {}
+      updateBadges();
+    }
+
+    function saveLocalQuotes() {
+      try { localStorage.setItem(K_QUOTES, JSON.stringify(quotes)); } catch (e) {}
       updateBadges();
     }
 
     function saveLocalUsers() {
-      try {
-        localStorage.setItem(K_USERS, JSON.stringify(users));
-      } catch (e) {
-        console.error('Error saving local users:', e);
-      }
+      try { localStorage.setItem(K_USERS, JSON.stringify(users)); } catch (e) {}
     }
 
     function updateBadges() {
       const duesCnt = events.filter(o => calcTotals(o).balance > 0).length;
       document.getElementById('badge-events-count').textContent = events.length;
       document.getElementById('badge-events-mobile').textContent = events.length;
+      document.getElementById('badge-quotes-count').textContent = quotes.length;
+      document.getElementById('badge-quotes-mobile').textContent = quotes.length;
       document.getElementById('badge-dues-count').textContent = duesCnt;
       document.getElementById('badge-dues-mobile').textContent = duesCnt;
     }
@@ -985,9 +1350,7 @@
           badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Cloud Ready`;
           return true;
         }
-      } catch (e) {
-        console.error('Supabase init error:', e);
-      }
+      } catch (e) { console.error('Supabase init error:', e); }
       sbClient = null;
       badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Local Mode`;
       return false;
@@ -1035,10 +1398,7 @@
       if (!sbClient) return;
       try {
         const { data, error } = await sbClient.from('svde_users').select('username, password, role, full_name');
-        if (error) {
-          console.error('Supabase fetch users error:', error);
-          return;
-        }
+        if (error) return;
         if (Array.isArray(data) && data.length > 0) {
           const merged = [...users];
           data.forEach(ru => {
@@ -1049,9 +1409,7 @@
           users = merged;
           saveLocalUsers();
         }
-      } catch (e) {
-        console.error('syncFetchUsers exception:', e);
-      }
+      } catch (e) {}
     }
 
     async function syncUpsertUser(userObj) {
@@ -1061,31 +1419,21 @@
       saveLocalUsers();
       if (!sbClient) return;
       try {
-        const { error } = await sbClient.from('svde_users').upsert({
+        await sbClient.from('svde_users').upsert({
           username: userObj.username,
           password: userObj.password,
           role: userObj.role || 'staff',
           full_name: userObj.full_name || userObj.username
         }, { onConflict: 'username' });
-        if (error) console.error('Supabase upsert user error:', error);
-      } catch (e) {
-        console.error('syncUpsertUser exception:', e);
-      }
+      } catch (e) {}
     }
 
     async function syncFetchEvents() {
       if (!sbClient) return;
       const badge = document.getElementById('sync-status-badge');
       try {
-        const { data, error } = await sbClient
-          .from('svde_photo_orders')
-          .select('*')
-          .order('created_at', { ascending: false });
-        if (error) {
-          console.error('Supabase fetch events error:', error);
-          badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Local`;
-          return;
-        }
+        const { data, error } = await sbClient.from('svde_photo_orders').select('*').order('created_at', { ascending: false });
+        if (error) { badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Local`; return; }
         if (Array.isArray(data)) {
           events = data.map(rowToEvent);
           saveLocalEvents();
@@ -1094,45 +1442,31 @@
           renderDues();
           renderReports();
         }
-      } catch (e) {
-        console.error('syncFetchEvents exception:', e);
-        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Local`;
-      }
+      } catch (e) { badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Local`; }
     }
 
     async function syncUpsertEvent(eventObj) {
       saveLocalEvents();
       if (!sbClient) return;
-      try {
-        const { error } = await sbClient
-          .from('svde_photo_orders')
-          .upsert(eventToRow(eventObj), { onConflict: 'id' });
-        if (error) console.error('Supabase upsert event error:', error);
-      } catch (e) {
-        console.error('syncUpsertEvent exception:', e);
-      }
+      try { await sbClient.from('svde_photo_orders').upsert(eventToRow(eventObj), { onConflict: 'id' }); } catch (e) {}
     }
 
     async function syncDeleteEvent(id) {
       saveLocalEvents();
       if (!sbClient) return;
-      try {
-        const { error } = await sbClient.from('svde_photo_orders').delete().eq('id', id);
-        if (error) console.error('Supabase delete event error:', error);
-      } catch (e) {
-        console.error('syncDeleteEvent exception:', e);
-      }
+      try { await sbClient.from('svde_photo_orders').delete().eq('id', id); } catch (e) {}
     }
 
     // ==================== EXPORT / IMPORT JSON BACKUP ====================
     document.getElementById('export-backup-btn').addEventListener('click', () => {
       const backup = {
         app: STUDIO_NAME,
-        version: 'v4',
+        version: 'v5',
         exportedAt: new Date().toISOString(),
         upiId: getUpiId(),
-        events: events,
-        users: users
+        events,
+        quotes,
+        users
       };
       const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
@@ -1158,13 +1492,17 @@
         try {
           const parsed = JSON.parse(ev.target.result);
           const importedEvents = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.events) ? parsed.events : null);
-          if (!importedEvents) {
-            return showToast('Invalid backup JSON file.', 'error');
-          }
-          if (!confirm(`Import ${importedEvents.length} event(s)? Existing matching IDs will be updated.`)) return;
+          if (!importedEvents) return showToast('Invalid backup JSON file.', 'error');
 
-          if (parsed.upiId) {
-            localStorage.setItem(K_UPI, String(parsed.upiId).trim());
+          if (parsed.upiId) saveUpiId(String(parsed.upiId).trim());
+          if (Array.isArray(parsed.quotes)) {
+            parsed.quotes.forEach(iq => {
+              if (!iq || !iq.id) return;
+              const idx = quotes.findIndex(x => x.id === iq.id);
+              if (idx !== -1) quotes[idx] = iq;
+              else quotes.push(iq);
+            });
+            saveLocalQuotes();
           }
           if (Array.isArray(parsed.users) && parsed.users.length > 0) {
             parsed.users.forEach(ru => {
@@ -1186,21 +1524,16 @@
           if (sbClient) {
             try {
               const rows = importedEvents.filter(x => x && x.id).map(eventToRow);
-              if (rows.length > 0) {
-                const { error } = await sbClient.from('svde_photo_orders').upsert(rows, { onConflict: 'id' });
-                if (error) console.error('Supabase bulk import error:', error);
-              }
-            } catch (err) {
-              console.error('Supabase bulk import exception:', err);
-            }
+              if (rows.length > 0) await sbClient.from('svde_photo_orders').upsert(rows, { onConflict: 'id' });
+            } catch (err) {}
           }
 
           renderEvents();
+          renderQuotes();
           renderDues();
           renderReports();
           showToast(`Successfully imported ${importedEvents.length} event(s)!`);
         } catch (err) {
-          console.error('Import parse error:', err);
           showToast('Failed to read JSON file.', 'error');
         } finally {
           e.target.value = '';
@@ -1227,7 +1560,7 @@
       document.getElementById('qr-modal').classList.add('hidden');
     }
 
-    // ==================== BULLETPROOF AUTH ====================
+    // ==================== AUTH ====================
     function showDashboard() {
       document.getElementById('login-screen').classList.add('hidden');
       document.getElementById('main-app').classList.remove('hidden');
@@ -1240,11 +1573,7 @@
       initSupabase();
       const rawSession = localStorage.getItem(K_AUTH) || sessionStorage.getItem(K_AUTH);
       if (rawSession) {
-        try {
-          currentUser = JSON.parse(rawSession);
-        } catch (e) {
-          currentUser = { username: 'admin', role: 'admin', full_name: 'Studio Admin' };
-        }
+        try { currentUser = JSON.parse(rawSession); } catch (e) { currentUser = { username: 'admin', role: 'admin', full_name: 'Studio Admin' }; }
         showDashboard();
       } else {
         document.getElementById('login-screen').classList.remove('hidden');
@@ -1267,39 +1596,25 @@
       const errEl = document.getElementById('login-error');
       errEl.classList.add('hidden');
 
-      let matchedUser = users.find(
-        x => String(x.username).toLowerCase() === u.toLowerCase() && String(x.password) === p
-      );
+      let matchedUser = users.find(x => String(x.username).toLowerCase() === u.toLowerCase() && String(x.password) === p);
 
       if (!matchedUser && sbClient) {
         try {
-          const { data, error } = await sbClient
-            .from('svde_users')
-            .select('username, password, role, full_name')
-            .eq('username', u)
-            .maybeSingle();
-          if (error) {
-            console.error('Supabase login query error:', error);
-          } else if (data && String(data.password) === p) {
+          const { data } = await sbClient.from('svde_users').select('username, password, role, full_name').eq('username', u).maybeSingle();
+          if (data && String(data.password) === p) {
             matchedUser = data;
             const idx = users.findIndex(x => String(x.username).toLowerCase() === String(data.username).toLowerCase());
             if (idx !== -1) users[idx] = data;
             else users.push(data);
             saveLocalUsers();
           }
-        } catch (err) {
-          console.error('Supabase login exception:', err);
-        }
+        } catch (err) {}
       }
 
       if (matchedUser) {
-        currentUser = {
-          username: matchedUser.username,
-          role: matchedUser.role || 'admin',
-          full_name: matchedUser.full_name || matchedUser.username
-        };
-        try { localStorage.setItem(K_AUTH, JSON.stringify(currentUser)); } catch (e) { /* ignore */ }
-        try { sessionStorage.setItem(K_AUTH, JSON.stringify(currentUser)); } catch (e) { /* ignore */ }
+        currentUser = { username: matchedUser.username, role: matchedUser.role || 'admin', full_name: matchedUser.full_name || matchedUser.username };
+        try { localStorage.setItem(K_AUTH, JSON.stringify(currentUser)); } catch (e) {}
+        try { sessionStorage.setItem(K_AUTH, JSON.stringify(currentUser)); } catch (e) {}
         document.getElementById('login-password').value = '';
         showDashboard();
         showToast(`Welcome back, ${currentUser.full_name}!`);
@@ -1309,12 +1624,162 @@
     });
 
     document.getElementById('logout-btn').addEventListener('click', () => {
-      try { localStorage.removeItem(K_AUTH); } catch (e) { /* ignore */ }
-      try { sessionStorage.removeItem(K_AUTH); } catch (e) { /* ignore */ }
+      try { localStorage.removeItem(K_AUTH); } catch (e) {}
+      try { sessionStorage.removeItem(K_AUTH); } catch (e) {}
       currentUser = null;
       document.getElementById('main-app').classList.add('hidden');
       document.getElementById('login-screen').classList.remove('hidden');
       document.getElementById('login-error').classList.add('hidden');
+    });
+
+    // ==================== FORGOT PASSWORD ====================
+    let otpSentViaSupabase = false;
+
+    function openForgotPwdModal() {
+      const contact = loadStudioContact();
+      document.getElementById('fp-username').value = document.getElementById('login-username').value.trim() || 'admin';
+      document.getElementById('fp-email').value = contact.email || DEFAULT_STUDIO_EMAIL;
+      document.getElementById('fp-otp-input').value = '';
+      document.getElementById('fp-new-pwd').value = '';
+      document.getElementById('fp-otp-section').classList.add('hidden');
+      document.getElementById('fp-otp-hint').classList.add('hidden');
+      document.getElementById('fp-error').classList.add('hidden');
+      otpSentViaSupabase = false;
+      document.getElementById('forgot-pwd-modal').classList.remove('hidden');
+    }
+
+    function closeForgotPwdModal() {
+      document.getElementById('forgot-pwd-modal').classList.add('hidden');
+    }
+
+    document.getElementById('open-forgot-pwd-btn').addEventListener('click', openForgotPwdModal);
+
+    document.getElementById('fp-send-otp-btn').addEventListener('click', async () => {
+      const uname = document.getElementById('fp-username').value.trim();
+      const email = document.getElementById('fp-email').value.trim().toLowerCase();
+      const errEl = document.getElementById('fp-error');
+      const hintEl = document.getElementById('fp-otp-hint');
+      const btn = document.getElementById('fp-send-otp-btn');
+      errEl.classList.add('hidden');
+      hintEl.classList.add('hidden');
+
+      const matchedUser = users.find(u => String(u.username).toLowerCase() === uname.toLowerCase());
+      if (!matchedUser) {
+        errEl.textContent = 'Username not found.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const contact = loadStudioContact();
+      const savedEmail = String(contact.email || DEFAULT_STUDIO_EMAIL).trim().toLowerCase();
+      if (!email || email !== savedEmail) {
+        errEl.textContent = `OTP can only be sent to ${contact.email || DEFAULT_STUDIO_EMAIL}.`;
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      if (!sbClient) {
+        errEl.textContent = 'Supabase connection is not available right now.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const originalText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Sending...';
+
+      try {
+        const { error } = await sbClient.auth.signInWithOtp({
+          email: email,
+          options: {
+            shouldCreateUser: true
+          }
+        });
+
+        if (error) {
+          errEl.textContent = `Supabase OTP error: ${error.message}`;
+          errEl.classList.remove('hidden');
+        } else {
+          otpSentViaSupabase = true;
+          document.getElementById('fp-otp-section').classList.remove('hidden');
+          hintEl.textContent = `OTP sent to ${email} via Supabase. Please check your Inbox/Spam folder.`;
+          hintEl.classList.remove('hidden');
+          showToast(`OTP sent to ${email}!`);
+        }
+      } catch (err) {
+        errEl.textContent = 'Failed to send OTP via Supabase. Please try again.';
+        errEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = originalText;
+      }
+    });
+
+    document.getElementById('forgot-pwd-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const uname = document.getElementById('fp-username').value.trim();
+      const email = document.getElementById('fp-email').value.trim().toLowerCase();
+      const otpInput = document.getElementById('fp-otp-input').value.trim();
+      const newPwd = document.getElementById('fp-new-pwd').value.trim();
+      const errEl = document.getElementById('fp-error');
+      const submitBtn = document.getElementById('fp-reset-submit-btn');
+      errEl.classList.add('hidden');
+
+      if (!otpSentViaSupabase) {
+        errEl.textContent = 'Please click "Send OTP" first.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      if (!otpInput || otpInput.length < 6) {
+        errEl.textContent = 'Please enter the 6-digit OTP from your email.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      if (!newPwd) {
+        errEl.textContent = 'Please enter a new password.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const matchedUser = users.find(u => String(u.username).toLowerCase() === uname.toLowerCase());
+      if (!matchedUser) {
+        errEl.textContent = 'Username not found.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Verifying...';
+
+      try {
+        const { error: verifyError } = await sbClient.auth.verifyOtp({
+          email: email,
+          token: otpInput,
+          type: 'email'
+        });
+
+        if (verifyError) {
+          errEl.textContent = `Invalid or expired OTP: ${verifyError.message}`;
+          errEl.classList.remove('hidden');
+          return;
+        }
+
+        const updatedUser = { ...matchedUser, password: newPwd };
+        await syncUpsertUser(updatedUser);
+        otpSentViaSupabase = false;
+        closeForgotPwdModal();
+        document.getElementById('login-username').value = updatedUser.username;
+        document.getElementById('login-password').value = '';
+        showToast('Password reset successfully! You can now sign in.');
+      } catch (err) {
+        errEl.textContent = 'Verification failed. Please try again.';
+        errEl.classList.remove('hidden');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Reset Password';
+      }
     });
 
     // ==================== NAVIGATION ====================
@@ -1333,6 +1798,7 @@
         }
       });
 
+      if (tabName === 'quotation') renderQuotes();
       if (tabName === 'events') renderEvents();
       if (tabName === 'dues') renderDues();
       if (tabName === 'reports') renderReports();
@@ -1344,7 +1810,13 @@
 
     // ==================== USER / UPI MODAL ====================
     function openUserModal() {
+      const contact = loadStudioContact();
       document.getElementById('setting-upi-id').value = getUpiId();
+      document.getElementById('setting-studio-phone').value = contact.phone1;
+      document.getElementById('setting-studio-phone2').value = contact.phone2;
+      document.getElementById('setting-studio-email').value = contact.email;
+      document.getElementById('cp-new-password').value = '';
+      document.getElementById('cp-confirm-password').value = '';
       renderUsersList();
       document.getElementById('user-modal').classList.remove('hidden');
     }
@@ -1359,8 +1831,46 @@
       e.preventDefault();
       const val = document.getElementById('setting-upi-id').value.trim();
       if (!val) return showToast('Please enter a valid UPI ID.', 'error');
-      localStorage.setItem(K_UPI, val);
-      showToast(`UPI ID saved: ${val}`);
+      const saved = saveUpiId(val);
+      document.getElementById('setting-upi-id').value = saved;
+      // Update currently visible QR modals if open
+      const qrUpiEl = document.getElementById('qr-modal-upi');
+      if (qrUpiEl) qrUpiEl.textContent = saved;
+      const invQrUpiEl = document.getElementById('inv-qr-upi');
+      if (invQrUpiEl) invQrUpiEl.textContent = saved;
+      showToast(`UPI ID saved: ${saved}`);
+    });
+
+    document.getElementById('phone-save-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const p1 = document.getElementById('setting-studio-phone').value.trim();
+      const p2 = document.getElementById('setting-studio-phone2').value.trim();
+      const em = document.getElementById('setting-studio-email').value.trim();
+      if (!p1) return showToast('Please enter at least one mobile number.', 'error');
+      const saved = saveStudioContact(p1, p2, em);
+      document.getElementById('setting-studio-phone').value = saved.phone1;
+      document.getElementById('setting-studio-phone2').value = saved.phone2;
+      document.getElementById('setting-studio-email').value = saved.email;
+      showToast('Studio contact details saved!');
+    });
+
+    document.getElementById('change-pwd-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const newPwd = document.getElementById('cp-new-password').value.trim();
+      const confirmPwd = document.getElementById('cp-confirm-password').value.trim();
+      if (!newPwd) return showToast('Please enter a new password.', 'error');
+      if (newPwd !== confirmPwd) return showToast('Passwords do not match.', 'error');
+      if (!currentUser || !currentUser.username) return showToast('No active user session.', 'error');
+
+      const existing = users.find(u => String(u.username).toLowerCase() === String(currentUser.username).toLowerCase());
+      const updatedUser = existing
+        ? { ...existing, password: newPwd }
+        : { username: currentUser.username, password: newPwd, role: currentUser.role || 'admin', full_name: currentUser.full_name || currentUser.username };
+
+      await syncUpsertUser(updatedUser);
+      document.getElementById('cp-new-password').value = '';
+      document.getElementById('cp-confirm-password').value = '';
+      showToast('Password updated successfully!');
     });
 
     function renderUsersList() {
@@ -1376,19 +1886,328 @@
       `).join('');
     }
 
-    document.getElementById('user-save-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const username = document.getElementById('um-username').value.trim();
-      const password = document.getElementById('um-password').value.trim();
-      const full_name = document.getElementById('um-fullname').value.trim() || username;
-      const role = document.getElementById('um-role').value;
-      if (!username || !password) return;
+    // ==================== PACKAGE QUOTATION TAB ====================
+    function renderQuotePresets() {
+      const box = document.getElementById('quote-preset-buttons');
+      box.innerHTML = PACKAGE_PRESETS.map((p, idx) => `
+        <button type="button" data-qidx="${idx}" class="q-preset-btn px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-bold transition">
+          + ${escapeHtml(p.name)} (${fmtINR(p.rate)})
+        </button>
+      `).join('');
+      box.querySelectorAll('.q-preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const p = PACKAGE_PRESETS[Number(btn.dataset.qidx)];
+          currentQuoteItems.push({ name: p.name, qty: 1, rate: p.rate });
+          renderQuoteItems();
+        });
+      });
+    }
 
-      await syncUpsertUser({ username, password, role, full_name });
-      renderUsersList();
-      document.getElementById('user-save-form').reset();
-      showToast(`User "${username}" saved!`);
+    function renderQuoteItems() {
+      const tbody = document.getElementById('quote-items-tbody');
+      tbody.innerHTML = '';
+      if (currentQuoteItems.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-xs text-slate-400">No package items added yet. Click a preset above or "+ Add Package Item".</td></tr>`;
+      } else {
+        currentQuoteItems.forEach((it, idx) => {
+          const tr = document.createElement('tr');
+          const amt = (Number(it.qty) || 0) * (Number(it.rate) || 0);
+          tr.innerHTML = `
+            <td class="py-2 pr-2"><input type="text" data-i="${idx}" data-f="name" value="${escapeHtml(it.name)}" placeholder="Service / Package description" class="qit-inp w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-sm focus:border-amber-500 outline-none" /></td>
+            <td class="py-2 px-2"><input type="number" min="1" data-i="${idx}" data-f="qty" value="${it.qty}" class="qit-inp w-full px-2 py-1.5 rounded-lg border border-slate-200 text-sm text-center focus:border-amber-500 outline-none" /></td>
+            <td class="py-2 px-2"><input type="number" min="0" data-i="${idx}" data-f="rate" value="${it.rate}" class="qit-inp w-full px-2 py-1.5 rounded-lg border border-slate-200 text-sm text-right focus:border-amber-500 outline-none" /></td>
+            <td class="py-2 px-2 text-right text-sm font-bold text-slate-800">${fmtINR(amt)}</td>
+            <td class="py-2 pl-2 text-center"><button type="button" onclick="currentQuoteItems.splice(${idx},1);renderQuoteItems();" class="text-slate-400 hover:text-rose-600 p-1"><i class="fa-solid fa-trash-can"></i></button></td>
+          `;
+          tbody.appendChild(tr);
+        });
+        tbody.querySelectorAll('.qit-inp').forEach(inp => {
+          inp.addEventListener('input', (e) => {
+            const i = Number(e.target.dataset.i);
+            const f = e.target.dataset.f;
+            currentQuoteItems[i][f] = f === 'name' ? e.target.value : (Number(e.target.value) || 0);
+            const tr = e.target.closest('tr');
+            const amt = (Number(currentQuoteItems[i].qty) || 0) * (Number(currentQuoteItems[i].rate) || 0);
+            tr.querySelectorAll('td')[3].textContent = fmtINR(amt);
+            updateQuotePreview();
+          });
+        });
+      }
+      updateQuotePreview();
+    }
+
+    document.getElementById('add-quote-item-btn').addEventListener('click', () => {
+      currentQuoteItems.push({ name: '', qty: 1, rate: 0 });
+      renderQuoteItems();
     });
+
+    function updateQuotePreview() {
+      const subtotal = currentQuoteItems.reduce((s, it) => s + (Number(it.qty) || 0) * (Number(it.rate) || 0), 0);
+      const discount = Number(document.getElementById('quote-discount').value) || 0;
+      const total = Math.max(0, subtotal - discount);
+
+      document.getElementById('quote-form-total').textContent = fmtINR(total);
+      document.getElementById('q-preview-no').textContent = document.getElementById('quote-no').value;
+      document.getElementById('q-preview-customer').textContent = document.getElementById('quote-customer-name').value.trim() || 'New Client';
+      document.getElementById('q-preview-event').textContent = document.getElementById('quote-event-type').value;
+      document.getElementById('q-preview-date').textContent = document.getElementById('quote-event-date').value || '-';
+      document.getElementById('q-preview-count').textContent = currentQuoteItems.length;
+      document.getElementById('q-preview-subtotal').textContent = fmtINR(subtotal);
+      document.getElementById('q-preview-discount').textContent = '- ' + fmtINR(discount);
+      document.getElementById('q-preview-total').textContent = fmtINR(total);
+    }
+
+    ['quote-customer-name', 'quote-event-type', 'quote-event-date', 'quote-discount'].forEach(id => {
+      document.getElementById(id).addEventListener('input', updateQuotePreview);
+    });
+
+    function resetQuoteForm() {
+      document.getElementById('editing-quote-id').value = '';
+      document.getElementById('quote-form-heading').textContent = 'Client Package Quotation';
+      document.getElementById('save-quote-btn-text').textContent = 'Save Quotation';
+      document.getElementById('quote-no').value = nextQuoteNo();
+      document.getElementById('quote-date').value = todayISO();
+      document.getElementById('quote-valid-until').value = plusDaysISO(15);
+      document.getElementById('quote-customer-name').value = '';
+      document.getElementById('quote-phone').value = '';
+      document.getElementById('quote-event-type').value = 'Wedding';
+      document.getElementById('quote-event-date').value = todayISO();
+      document.getElementById('quote-venue').value = '';
+      document.getElementById('quote-notes').value = '30% advance required to confirm booking. Raw footage delivery within 15 days.';
+      document.getElementById('quote-discount').value = 0;
+      currentQuoteItems = [
+        { name: 'Wedding Full Package', qty: 1, rate: 35000 },
+        { name: 'Karizma Album (40 Sheets)', qty: 1, rate: 12000 }
+      ];
+      renderQuoteItems();
+    }
+
+    document.getElementById('reset-quote-btn').addEventListener('click', resetQuoteForm);
+
+    function handleSaveQuote(shouldPrint = false) {
+      if (currentQuoteItems.length === 0) return showToast('Please add at least one package item.', 'error');
+      const custName = document.getElementById('quote-customer-name').value.trim();
+      const phone = document.getElementById('quote-phone').value.trim();
+      if (!custName || !phone) return showToast('Client name and phone are required.', 'error');
+
+      const editingId = document.getElementById('editing-quote-id').value;
+      const id = document.getElementById('quote-no').value;
+      const qObj = {
+        id,
+        quoteDate: document.getElementById('quote-date').value || todayISO(),
+        validUntil: document.getElementById('quote-valid-until').value || plusDaysISO(15),
+        customerName: custName,
+        phone,
+        eventType: document.getElementById('quote-event-type').value,
+        eventDate: document.getElementById('quote-event-date').value || '',
+        venue: document.getElementById('quote-venue').value.trim(),
+        notes: document.getElementById('quote-notes').value.trim(),
+        discount: Number(document.getElementById('quote-discount').value) || 0,
+        items: JSON.parse(JSON.stringify(currentQuoteItems))
+      };
+
+      if (editingId) {
+        const idx = quotes.findIndex(x => x.id === editingId);
+        if (idx !== -1) quotes[idx] = qObj;
+        showToast(`Quotation ${id} updated!`);
+      } else {
+        quotes.unshift(qObj);
+        showToast(`Quotation ${id} saved!`);
+      }
+      saveLocalQuotes();
+      resetQuoteForm();
+      renderQuotes();
+      if (shouldPrint) openPrintQuoteModal(id);
+    }
+
+    document.getElementById('quote-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      handleSaveQuote(false);
+    });
+
+    document.getElementById('save-and-print-quote-btn').addEventListener('click', () => {
+      handleSaveQuote(true);
+    });
+
+    function renderQuotes() {
+      const q = (document.getElementById('quotes-search').value || '').trim().toLowerCase();
+      const tbody = document.getElementById('quotes-tbody');
+      const filtered = quotes.filter(item => {
+        if (!q) return true;
+        return item.id.toLowerCase().includes(q)
+          || item.customerName.toLowerCase().includes(q)
+          || item.phone.includes(q)
+          || item.eventType.toLowerCase().includes(q);
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-xs text-slate-400">No quotations saved yet. Create one above!</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(item => {
+        const sub = (item.items || []).reduce((s, it) => s + (Number(it.qty) || 0) * (Number(it.rate) || 0), 0);
+        const tot = Math.max(0, sub - (Number(item.discount) || 0));
+        return `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="py-3 px-4 font-mono text-xs font-extrabold text-indigo-700">${escapeHtml(item.id)}</td>
+            <td class="py-3 px-4">
+              <p class="font-bold text-slate-900">${escapeHtml(item.customerName)}</p>
+              <p class="text-xs text-slate-500">${escapeHtml(item.phone)}</p>
+            </td>
+            <td class="py-3 px-4">
+              <p class="font-semibold text-slate-800">${escapeHtml(item.eventType)}</p>
+              <p class="text-xs text-slate-500">${escapeHtml(item.eventDate || '-')}</p>
+            </td>
+            <td class="py-3 px-4 text-right font-extrabold text-indigo-950">${fmtINR(tot)}</td>
+            <td class="py-3 px-4 text-xs text-amber-700 font-semibold">${escapeHtml(item.validUntil || '-')}</td>
+            <td class="py-3 px-4 text-right whitespace-nowrap">
+              <div class="inline-flex items-center gap-1">
+                <button type="button" onclick="convertQuoteToBill('${escapeHtml(item.id)}')" title="Convert to Bill" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold transition">To Bill</button>
+                <button type="button" onclick="openPrintQuoteModal('${escapeHtml(item.id)}')" title="Print A4 Quotation" class="p-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-900 transition"><i class="fa-solid fa-print text-xs"></i></button>
+                <button type="button" onclick="shareQuoteWhatsApp('${escapeHtml(item.id)}')" title="Share on WhatsApp" class="p-1.5 rounded-lg bg-green-50 hover:bg-green-100 text-green-700 transition"><i class="fa-brands fa-whatsapp text-sm"></i></button>
+                <button type="button" onclick="editQuote('${escapeHtml(item.id)}')" title="Edit Quotation" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition"><i class="fa-solid fa-pen text-xs"></i></button>
+                <button type="button" onclick="deleteQuote('${escapeHtml(item.id)}')" title="Delete Quotation" class="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 transition"><i class="fa-solid fa-trash text-xs"></i></button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('quotes-search').addEventListener('input', renderQuotes);
+
+    function editQuote(id) {
+      const q = quotes.find(x => x.id === id);
+      if (!q) return;
+      document.getElementById('editing-quote-id').value = q.id;
+      document.getElementById('quote-form-heading').textContent = `Edit Quotation ${q.id}`;
+      document.getElementById('save-quote-btn-text').textContent = 'Update Quotation';
+      document.getElementById('quote-no').value = q.id;
+      document.getElementById('quote-date').value = q.quoteDate || todayISO();
+      document.getElementById('quote-valid-until').value = q.validUntil || plusDaysISO(15);
+      document.getElementById('quote-customer-name').value = q.customerName;
+      document.getElementById('quote-phone').value = q.phone;
+      document.getElementById('quote-event-type').value = q.eventType;
+      document.getElementById('quote-event-date').value = q.eventDate || todayISO();
+      document.getElementById('quote-venue').value = q.venue || '';
+      document.getElementById('quote-notes').value = q.notes || '';
+      document.getElementById('quote-discount').value = q.discount || 0;
+      currentQuoteItems = JSON.parse(JSON.stringify(q.items || []));
+      renderQuoteItems();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function deleteQuote(id) {
+      quotes = quotes.filter(x => x.id !== id);
+      saveLocalQuotes();
+      renderQuotes();
+      showToast('Quotation deleted.');
+    }
+
+    function convertQuoteToBill(id) {
+      const q = quotes.find(x => x.id === id);
+      if (!q) return;
+      document.getElementById('editing-event-id').value = '';
+      document.getElementById('bill-form-heading').textContent = `Create Bill (from ${q.id})`;
+      document.getElementById('save-bill-btn-text').textContent = 'Save Bill';
+      document.getElementById('bill-invoice-no').value = nextInvoiceNo();
+      document.getElementById('bill-date').value = todayISO();
+      document.getElementById('bill-event-date').value = q.eventDate || todayISO();
+      document.getElementById('bill-customer-name').value = q.customerName;
+      document.getElementById('bill-phone').value = q.phone;
+      document.getElementById('bill-event-type').value = q.eventType;
+      document.getElementById('bill-venue').value = q.venue || '';
+      document.getElementById('bill-notes').value = q.notes || '';
+      document.getElementById('bill-discount').value = q.discount || 0;
+      currentItems = JSON.parse(JSON.stringify(q.items || []));
+      currentInstallments = [{ id: Date.now(), date: todayISO(), note: 'Booking Advance', mode: 'PhonePe', amount: 0, cashPart: 0, phonepePart: 0 }];
+      renderBillItems();
+      renderBillInstallments();
+      switchTab('new-bill');
+      showToast(`Loaded ${q.id} into New Bill!`);
+    }
+
+    function openPrintQuoteModal(id) {
+      const q = quotes.find(x => x.id === id);
+      if (!q) return;
+      const sub = (q.items || []).reduce((s, it) => s + (Number(it.qty) || 0) * (Number(it.rate) || 0), 0);
+      const disc = Number(q.discount) || 0;
+      const tot = Math.max(0, sub - disc);
+
+      document.getElementById('print-modal-title').textContent = 'A4 Quotation Preview';
+      document.getElementById('inv-doc-badge').textContent = 'Package Quotation';
+      document.getElementById('inv-to-label').textContent = 'Quotation For';
+      document.getElementById('inv-total-label').textContent = 'Estimated Total:';
+      document.getElementById('inv-no').textContent = q.id;
+      document.getElementById('inv-bill-date').textContent = `Quote Date: ${q.quoteDate || todayISO()}`;
+      updateStudioContactDOM();
+      const validEl = document.getElementById('inv-valid-date');
+      validEl.classList.remove('hidden');
+      validEl.textContent = q.validUntil ? `Valid Until: ${q.validUntil}` : '';
+
+      document.getElementById('inv-cust-name').textContent = q.customerName;
+      document.getElementById('inv-cust-phone').textContent = `Ph: ${q.phone}`;
+      document.getElementById('inv-event-type').textContent = q.eventType;
+      document.getElementById('inv-event-date').textContent = q.eventDate ? `Expected Date: ${q.eventDate}` : '';
+      document.getElementById('inv-venue').textContent = q.venue ? `Venue: ${q.venue}` : '';
+
+      document.getElementById('inv-items-tbody').innerHTML = (q.items || []).map((it, idx) => `
+        <tr>
+          <td class="py-2 text-slate-400">${idx + 1}</td>
+          <td class="py-2 font-semibold text-slate-900">${escapeHtml(it.name)}</td>
+          <td class="py-2 text-center">${it.qty}</td>
+          <td class="py-2 text-right">${fmtINR(it.rate)}</td>
+          <td class="py-2 text-right font-bold">${fmtINR((Number(it.qty) || 0) * (Number(it.rate) || 0))}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('inv-subtotal').textContent = fmtINR(sub);
+      document.getElementById('inv-discount').textContent = '- ' + fmtINR(disc);
+      document.getElementById('inv-total').textContent = fmtINR(tot);
+
+      document.getElementById('inv-paid-row').classList.add('hidden');
+      document.getElementById('inv-balance-row').classList.add('hidden');
+      document.getElementById('inv-qr-wrap').classList.add('hidden');
+      document.getElementById('inv-history-section').classList.add('hidden');
+      document.getElementById('inv-footer-note').textContent = 'This is a package estimate. Prices may vary if extra days or services are added.';
+
+      const notesWrap = document.getElementById('inv-notes-wrap');
+      if (q.notes) {
+        notesWrap.classList.remove('hidden');
+        document.getElementById('inv-notes-text').textContent = q.notes;
+      } else {
+        notesWrap.classList.add('hidden');
+      }
+      document.getElementById('print-modal-overlay').classList.remove('hidden');
+    }
+
+    function shareQuoteWhatsApp(id) {
+      const q = quotes.find(x => x.id === id);
+      if (!q) return;
+      const sub = (q.items || []).reduce((s, it) => s + (Number(it.qty) || 0) * (Number(it.rate) || 0), 0);
+      const disc = Number(q.discount) || 0;
+      const tot = Math.max(0, sub - disc);
+      const digits = (q.phone || '').replace(/\D/g, '');
+      const wa = digits.length === 10 ? '91' + digits : digits;
+
+      let msg = `*${STUDIO_NAME}*\n`;
+      msg += `Photography & Video Package Quotation\n\n`;
+      msg += `Quotation No: *${q.id}*\n`;
+      msg += `Client: *${q.customerName}*\n`;
+      msg += `Event: *${q.eventType}*${q.eventDate ? ` (${q.eventDate})` : ''}\n`;
+      if (q.venue) msg += `Venue: ${q.venue}\n`;
+      if (q.validUntil) msg += `Valid Until: ${q.validUntil}\n`;
+      msg += `\n*Package Details:*\n`;
+      (q.items || []).forEach(it => {
+        msg += `• ${it.name} x${it.qty} = ${fmtINR((Number(it.qty) || 0) * (Number(it.rate) || 0))}\n`;
+      });
+      if (disc > 0) msg += `Package Discount: -${fmtINR(disc)}\n`;
+      msg += `\n*Estimated Total: ${fmtINR(tot)}*\n`;
+      if (q.notes) msg += `\n_Note: ${q.notes}_\n`;
+      msg += `\nLooking forward to capturing your special moments!\n- ${STUDIO_NAME}`;
+      window.open(`https://wa.me/${wa}?text=${encodeURIComponent(msg)}`, '_blank');
+    }
 
     // ==================== NEW BILL TAB ====================
     function renderPresets() {
@@ -1656,7 +2475,7 @@
       await handleSaveBill(true);
     });
 
-    // ==================== EVENTS TAB (LIST / TABLE VIEW) ====================
+    // ==================== EVENTS TAB ====================
     function toggleEventHistory(rowId) {
       const el = document.getElementById(rowId);
       if (el) el.classList.toggle('hidden');
@@ -1747,9 +2566,7 @@
               <h4 class="text-[11px] font-extrabold text-indigo-950 uppercase tracking-wider">Installment Payment History — ${escapeHtml(o.id)} (${escapeHtml(o.customerName)})</h4>
               <button type="button" onclick="toggleEventHistory('${histId}')" class="text-[11px] font-bold text-slate-500 hover:text-slate-800">Close</button>
             </div>
-            ${pays.length === 0 ? `
-              <p class="text-xs text-slate-400 italic">No installments recorded yet for this event.</p>
-            ` : `
+            ${pays.length === 0 ? `<p class="text-xs text-slate-400 italic">No installments recorded yet for this event.</p>` : `
               <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
                 <table class="w-full text-left text-xs border-collapse">
                   <thead>
@@ -1837,7 +2654,7 @@
       showToast('Event deleted.');
     });
 
-    // ==================== DUES / INSTALLMENTS TAB ====================
+    // ==================== DUES TAB ====================
     function renderDues() {
       const tbody = document.getElementById('dues-tbody');
       const dueEvents = events.map(o => ({ o, t: calcTotals(o) })).filter(x => x.t.balance > 0);
@@ -1962,8 +2779,19 @@
       if (!o) return;
       const t = calcTotals(o);
 
+      document.getElementById('print-modal-title').textContent = 'A4 Invoice Preview';
+      document.getElementById('inv-doc-badge').textContent = 'Event Invoice';
+      document.getElementById('inv-to-label').textContent = 'Bill To';
+      document.getElementById('inv-total-label').textContent = 'Grand Total:';
+      document.getElementById('inv-valid-date').classList.add('hidden');
+      document.getElementById('inv-paid-row').classList.remove('hidden');
+      document.getElementById('inv-balance-row').classList.remove('hidden');
+      document.getElementById('inv-history-section').classList.remove('hidden');
+      document.getElementById('inv-footer-note').textContent = 'Balance payable before final album / video delivery. Thank you!';
+
       document.getElementById('inv-no').textContent = o.id;
       document.getElementById('inv-bill-date').textContent = `Bill Date: ${o.billDate || todayISO()}`;
+      updateStudioContactDOM();
       document.getElementById('inv-cust-name').textContent = o.customerName;
       document.getElementById('inv-cust-phone').textContent = `Ph: ${o.phone}`;
       document.getElementById('inv-event-type').textContent = o.eventType;
@@ -1986,7 +2814,6 @@
       document.getElementById('inv-paid').textContent = fmtINR(t.paid);
       document.getElementById('inv-balance').textContent = fmtINR(t.balance);
 
-      // Update Print Invoice UPI QR
       const qrWrap = document.getElementById('inv-qr-wrap');
       if (t.balance > 0) {
         qrWrap.classList.remove('hidden');
@@ -2044,9 +2871,7 @@
       msg += `\n*Grand Total: ${fmtINR(t.total)}*\n`;
       msg += `Total Paid: *${fmtINR(t.paid)}*\n`;
       msg += `Balance Due: *${fmtINR(t.balance)}*\n`;
-      if (t.balance > 0) {
-        msg += `\nPay via UPI: *${getUpiId()}*\n`;
-      }
+      if (t.balance > 0) msg += `\nPay via UPI: *${getUpiId()}*\n`;
       if (o.payments && o.payments.length > 0) {
         msg += `\n*Installment History:*\n`;
         o.payments.forEach(p => { msg += `- ${p.date}: ${fmtINR(p.amount)} (${p.mode}) ${p.note || ''}\n`; });
@@ -2118,11 +2943,15 @@
 
     // ==================== INITIALIZE ====================
     function initApp() {
+      loadUpiId();
+      updateStudioContactDOM();
       updateBadges();
       if (!initialized) {
         renderPresets();
+        renderQuotePresets();
         document.getElementById('report-month').value = repMonth;
         resetBillForm();
+        resetQuoteForm();
         switchTab('new-bill');
         initialized = true;
       }
