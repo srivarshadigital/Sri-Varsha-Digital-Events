@@ -1456,179 +1456,115 @@
 
     async function syncUpsertEvent(eventObj) {
       saveLocalEvents();
-      if (!sbClient) return;
-      try { await sbClient.from('svde_photo_orders').upsert(eventToRow(eventObj), { onConflict: 'id' }); } catch (e) {}
+      if (!sbClient) {
+        showToast('Supabase not connected (saved locally only).', 'error');
+        return;
+      }
+      try {
+        const { error } = await sbClient.from('svde_photo_orders').upsert(eventToRow(eventObj), { onConflict: 'id' });
+        if (error) {
+          console.error('Supabase upsert event error:', error);
+          showToast(`Supabase save error: ${error.message}`, 'error');
+        }
+      } catch (e) {
+        console.error('syncUpsertEvent exception:', e);
+        showToast(`Supabase error: ${e.message || 'Network error'}`, 'error');
+      }
     }
 
     async function syncDeleteEvent(id) {
       saveLocalEvents();
       if (!sbClient) return;
-      try { await sbClient.from('svde_photo_orders').delete().eq('id', id); } catch (e) {}
+      try {
+        const { error } = await sbClient.from('svde_photo_orders').delete().eq('id', id);
+        if (error) console.error('Supabase delete event error:', error);
+      } catch (e) {
+        console.error('syncDeleteEvent exception:', e);
+      }
     }
 
-    // ==================== EXPORT / IMPORT JSON BACKUP ====================
-    document.getElementById('export-backup-btn').addEventListener('click', () => {
-      const backup = {
-        app: STUDIO_NAME,
-        version: 'v5',
-        exportedAt: new Date().toISOString(),
-        upiId: getUpiId(),
-        events,
-        quotes,
-        users
-      };
-      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `svde-backup-${todayISO()}.json`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-      showToast('JSON Backup downloaded!');
-    });
-
-    document.getElementById('import-backup-btn').addEventListener('click', () => {
-      document.getElementById('import-backup-input').click();
-    });
-
-    document.getElementById('import-backup-input').addEventListener('change', async (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = async (ev) => {
-        try {
-          const parsed = JSON.parse(ev.target.result);
-          const importedEvents = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.events) ? parsed.events : null);
-          if (!importedEvents) return showToast('Invalid backup JSON file.', 'error');
-
-          if (parsed.upiId) saveUpiId(String(parsed.upiId).trim());
-          if (Array.isArray(parsed.quotes)) {
-            parsed.quotes.forEach(iq => {
-              if (!iq || !iq.id) return;
-              const idx = quotes.findIndex(x => x.id === iq.id);
-              if (idx !== -1) quotes[idx] = iq;
-              else quotes.push(iq);
-            });
-            saveLocalQuotes();
-          }
-          if (Array.isArray(parsed.users) && parsed.users.length > 0) {
-            parsed.users.forEach(ru => {
-              const idx = users.findIndex(lu => String(lu.username).toLowerCase() === String(ru.username).toLowerCase());
-              if (idx !== -1) users[idx] = ru;
-              else users.push(ru);
-            });
-            saveLocalUsers();
-          }
-
-          importedEvents.forEach(imp => {
-            if (!imp || !imp.id) return;
-            const idx = events.findIndex(x => x.id === imp.id);
-            if (idx !== -1) events[idx] = imp;
-            else events.push(imp);
-          });
-          saveLocalEvents();
-
-          if (sbClient) {
-            try {
-              const rows = importedEvents.filter(x => x && x.id).map(eventToRow);
-              if (rows.length > 0) await sbClient.from('svde_photo_orders').upsert(rows, { onConflict: 'id' });
-            } catch (err) {}
-          }
-
-          renderEvents();
-          renderQuotes();
-          renderDues();
-          renderReports();
-          showToast(`Successfully imported ${importedEvents.length} event(s)!`);
-        } catch (err) {
-          showToast('Failed to read JSON file.', 'error');
-        } finally {
-          e.target.value = '';
+    // ==================== SUPABASE SETTINGS SYNC (UPI & CONTACT) ====================
+    async function syncFetchSettings() {
+      if (!sbClient) return;
+      try {
+        const { data, error } = await sbClient.from('svde_settings').select('key, value');
+        if (error) {
+          console.error('Supabase fetch settings error:', error);
+          return;
         }
-      };
-      reader.readAsText(file);
-    });
-
-    // ==================== QUICK UPI QR MODAL ====================
-    function openQrModal(id) {
-      const o = events.find(x => x.id === id);
-      if (!o) return;
-      const t = calcTotals(o);
-      const amtToPay = t.balance > 0 ? t.balance : t.total;
-      document.getElementById('qr-modal-sub').textContent = `${o.id} • ${o.eventType}`;
-      document.getElementById('qr-modal-client').textContent = o.customerName;
-      document.getElementById('qr-modal-amount').textContent = fmtINR(amtToPay);
-      document.getElementById('qr-modal-upi').textContent = getUpiId();
-      document.getElementById('qr-modal-img').src = buildUpiQrUrl(amtToPay, `Invoice ${o.id}`);
-      document.getElementById('qr-modal').classList.remove('hidden');
+        if (Array.isArray(data) && data.length > 0) {
+          let p1 = currentStudioPhone, p2 = currentStudioPhone2, em = currentStudioEmail;
+          data.forEach(row => {
+            if (row.key === 'upi_id' && row.value) saveUpiId(row.value);
+            if (row.key === 'studio_phone_1' && row.value) p1 = row.value;
+            if (row.key === 'studio_phone_2' && row.value !== undefined) p2 = row.value;
+            if (row.key === 'studio_email' && row.value !== undefined) em = row.value;
+          });
+          saveStudioContact(p1, p2, em);
+        }
+      } catch (e) {
+        console.error('syncFetchSettings exception:', e);
+      }
     }
 
-    function closeQrModal() {
-      document.getElementById('qr-modal').classList.add('hidden');
-    }
-
-    // ==================== AUTH ====================
-    function showDashboard() {
-      document.getElementById('login-screen').classList.add('hidden');
-      document.getElementById('main-app').classList.remove('hidden');
-      document.getElementById('logged-user-label').textContent = (currentUser && (currentUser.full_name || currentUser.username)) || 'Admin';
-      initApp();
-    }
-
-    function checkAuth() {
-      loadLocalCache();
-      initSupabase();
-      const rawSession = localStorage.getItem(K_AUTH) || sessionStorage.getItem(K_AUTH);
-      if (rawSession) {
-        try { currentUser = JSON.parse(rawSession); } catch (e) { currentUser = { username: 'admin', role: 'admin', full_name: 'Studio Admin' }; }
-        showDashboard();
-      } else {
-        document.getElementById('login-screen').classList.remove('hidden');
-        document.getElementById('main-app').classList.add('hidden');
-        if (sbClient) syncFetchUsers();
+    async function syncUpsertSetting(key, value) {
+      if (!sbClient) return { ok: false, error: 'Supabase not connected.' };
+      try {
+        const { error } = await sbClient.from('svde_settings').upsert({
+          key: key,
+          value: String(value || ''),
+          updated_at: new Date().toISOString()
+        }, { onConflict: 'key' });
+        if (error) {
+          console.error('Supabase upsert setting error:', error);
+          return { ok: false, error: error.message };
+        }
+        return { ok: true };
+      } catch (e) {
+        console.error('syncUpsertSetting exception:', e);
+        return { ok: false, error: e.message || 'Network error' };
       }
     }
 
     document.getElementById('toggle-login-pwd').addEventListener('click', () => {
-      const inp = document.getElementById('login-password');
-      const ic = document.querySelector('#toggle-login-pwd i');
-      inp.type = inp.type === 'password' ? 'text' : 'password';
-      ic.className = inp.type === 'password' ? 'fa-solid fa-eye' : 'fa-solid fa-eye-slash';
+    document.getElementById('upi-save-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const val = document.getElementById('setting-upi-id').value.trim();
+      if (!val) return showToast('Please enter a valid UPI ID.', 'error');
+      const saved = saveUpiId(val);
+      document.getElementById('setting-upi-id').value = saved;
+      // Update currently visible QR modals if open
+      const qrUpiEl = document.getElementById('qr-modal-upi');
+      if (qrUpiEl) qrUpiEl.textContent = saved;
+      const invQrUpiEl = document.getElementById('inv-qr-upi');
+      if (invQrUpiEl) invQrUpiEl.textContent = saved;
+
+      const res = await syncUpsertSetting('upi_id', saved);
+      if (res.ok) {
+        showToast(`UPI ID saved to Supabase: ${saved}`);
+      } else {
+        showToast(`Saved locally, Supabase error: ${res.error}`, 'error');
+      }
     });
 
-    document.getElementById('login-form').addEventListener('submit', async (e) => {
+    document.getElementById('phone-save-form').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const u = document.getElementById('login-username').value.trim();
-      const p = document.getElementById('login-password').value.trim();
-      const errEl = document.getElementById('login-error');
-      errEl.classList.add('hidden');
+      const p1 = document.getElementById('setting-studio-phone').value.trim();
+      const p2 = document.getElementById('setting-studio-phone2').value.trim();
+      const em = document.getElementById('setting-studio-email').value.trim();
+      if (!p1) return showToast('Please enter at least one mobile number.', 'error');
+      const saved = saveStudioContact(p1, p2, em);
+      document.getElementById('setting-studio-phone').value = saved.phone1;
+      document.getElementById('setting-studio-phone2').value = saved.phone2;
+      document.getElementById('setting-studio-email').value = saved.email;
 
-      let matchedUser = users.find(x => String(x.username).toLowerCase() === u.toLowerCase() && String(x.password) === p);
-
-      if (!matchedUser && sbClient) {
-        try {
-          const { data } = await sbClient.from('svde_users').select('username, password, role, full_name').eq('username', u).maybeSingle();
-          if (data && String(data.password) === p) {
-            matchedUser = data;
-            const idx = users.findIndex(x => String(x.username).toLowerCase() === String(data.username).toLowerCase());
-            if (idx !== -1) users[idx] = data;
-            else users.push(data);
-            saveLocalUsers();
-          }
-        } catch (err) {}
-      }
-
-      if (matchedUser) {
-        currentUser = { username: matchedUser.username, role: matchedUser.role || 'admin', full_name: matchedUser.full_name || matchedUser.username };
-        try { localStorage.setItem(K_AUTH, JSON.stringify(currentUser)); } catch (e) {}
-        try { sessionStorage.setItem(K_AUTH, JSON.stringify(currentUser)); } catch (e) {}
-        document.getElementById('login-password').value = '';
-        showDashboard();
-        showToast(`Welcome back, ${currentUser.full_name}!`);
+      const r1 = await syncUpsertSetting('studio_phone_1', saved.phone1);
+      await syncUpsertSetting('studio_phone_2', saved.phone2);
+      await syncUpsertSetting('studio_email', saved.email);
+      if (r1.ok) {
+        showToast('Studio contact details saved to Supabase!');
       } else {
-        errEl.classList.remove('hidden');
+        showToast(`Saved locally, Supabase error: ${r1.error}`, 'error');
       }
     });
 
@@ -2975,6 +2911,7 @@
       if (sbClient) {
         syncFetchEvents();
         syncFetchUsers();
+        syncFetchSettings();
       }
     }
 
