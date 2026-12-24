@@ -1417,15 +1417,24 @@
       if (idx !== -1) users[idx] = userObj;
       else users.push(userObj);
       saveLocalUsers();
-      if (!sbClient) return;
+      if (!sbClient) return { ok: false, error: 'Supabase not connected (saved locally only).' };
       try {
-        await sbClient.from('svde_users').upsert({
+        const { error } = await sbClient.from('svde_users').upsert({
           username: userObj.username,
           password: userObj.password,
           role: userObj.role || 'staff',
-          full_name: userObj.full_name || userObj.username
+          full_name: userObj.full_name || userObj.username,
+          updated_at: new Date().toISOString()
         }, { onConflict: 'username' });
-      } catch (e) {}
+        if (error) {
+          console.error('Supabase upsert user error:', error);
+          return { ok: false, error: error.message };
+        }
+        return { ok: true };
+      } catch (e) {
+        console.error('syncUpsertUser exception:', e);
+        return { ok: false, error: e.message || 'Network error' };
+      }
     }
 
     async function syncFetchEvents() {
@@ -1767,12 +1776,16 @@
         }
 
         const updatedUser = { ...matchedUser, password: newPwd };
-        await syncUpsertUser(updatedUser);
+        const res = await syncUpsertUser(updatedUser);
         otpSentViaSupabase = false;
         closeForgotPwdModal();
         document.getElementById('login-username').value = updatedUser.username;
         document.getElementById('login-password').value = '';
-        showToast('Password reset successfully! You can now sign in.');
+        if (res.ok) {
+          showToast('Password reset & synced to Supabase! You can now sign in.');
+        } else {
+          showToast(`Saved locally, but Supabase failed: ${res.error}`, 'error');
+        }
       } catch (err) {
         errEl.textContent = 'Verification failed. Please try again.';
         errEl.classList.remove('hidden');
@@ -1867,10 +1880,14 @@
         ? { ...existing, password: newPwd }
         : { username: currentUser.username, password: newPwd, role: currentUser.role || 'admin', full_name: currentUser.full_name || currentUser.username };
 
-      await syncUpsertUser(updatedUser);
+      const res = await syncUpsertUser(updatedUser);
       document.getElementById('cp-new-password').value = '';
       document.getElementById('cp-confirm-password').value = '';
-      showToast('Password updated successfully!');
+      if (res.ok) {
+        showToast('Password updated in Supabase!');
+      } else {
+        showToast(`Saved locally, but Supabase error: ${res.error}`, 'error');
+      }
     });
 
     function renderUsersList() {
