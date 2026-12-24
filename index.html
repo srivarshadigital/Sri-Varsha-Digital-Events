@@ -138,7 +138,7 @@
       <div class="p-5 bg-indigo-950 text-white flex items-center justify-between">
         <div>
           <h3 class="text-base font-extrabold">Reset Password</h3>
-          <p class="text-xs text-amber-400">Verify with your Studio Mobile Number</p>
+          <p class="text-xs text-amber-400">Verify with Supabase Email OTP</p>
         </div>
         <button type="button" onclick="closeForgotPwdModal()" class="w-8 h-8 rounded-lg hover:bg-white/10 flex items-center justify-center">
           <i class="fa-solid fa-xmark"></i>
@@ -152,7 +152,7 @@
         <div>
           <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Registered Studio Email *</label>
           <div class="flex gap-2">
-            <input id="fp-email" type="email" required placeholder="e.g. srivarshaevents@gmail.com" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-amber-500" />
+            <input id="fp-email" type="email" required placeholder="e.g. Srivarshadigital@gmail.com" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-amber-500" />
             <button type="button" id="fp-send-otp-btn" class="px-3 py-2 rounded-xl bg-indigo-950 hover:bg-indigo-900 text-amber-400 text-xs font-bold whitespace-nowrap transition">
               Send OTP
             </button>
@@ -225,7 +225,7 @@
 
           <!-- Compact Account & Logout -->
           <div class="flex items-center gap-1.5">
-            <button type="button" id="open-user-modal-btn" title="Account, UPI ID &amp; Staff Users"
+            <button type="button" id="open-user-modal-btn" title="Account, UPI ID &amp; Studio Contact"
               class="px-2.5 py-2 rounded-xl text-xs font-semibold text-indigo-200 hover:text-amber-400 hover:bg-white/10 transition flex items-center gap-1.5">
               <i class="fa-solid fa-user-gear"></i>
               <span id="logged-user-label" class="hidden sm:inline">Admin</span>
@@ -278,7 +278,6 @@
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <!-- Left Form (8 cols) -->
           <form id="bill-form" class="lg:col-span-8 space-y-6">
             <input type="hidden" id="editing-event-id" value="" />
 
@@ -346,10 +345,8 @@
                 </button>
               </div>
 
-              <!-- Quick Preset Buttons -->
               <div id="preset-buttons" class="flex flex-wrap gap-1.5"></div>
 
-              <!-- Editable Line Items Table -->
               <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse text-sm min-w-[520px]">
                   <thead>
@@ -365,7 +362,6 @@
                 </table>
               </div>
 
-              <!-- Discount & Grand Total -->
               <div class="flex flex-col sm:flex-row sm:items-center justify-end gap-4 pt-3 border-t border-slate-100">
                 <div class="flex items-center gap-2">
                   <label for="bill-discount" class="text-xs font-bold text-slate-600 uppercase">Discount (₹)</label>
@@ -449,11 +445,9 @@
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <!-- Left Form (8 cols) -->
           <form id="quote-form" class="lg:col-span-8 space-y-6">
             <input type="hidden" id="editing-quote-id" value="" />
 
-            <!-- Client & Event Info -->
             <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
               <h3 class="text-sm font-extrabold text-indigo-950 uppercase tracking-wider mb-4 flex items-center gap-2">
                 <span class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center"><i class="fa-solid fa-file-signature"></i></span>
@@ -509,7 +503,6 @@
               </div>
             </div>
 
-            <!-- Package Items -->
             <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-4">
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <h3 class="text-sm font-extrabold text-indigo-950 uppercase tracking-wider flex items-center gap-2">
@@ -521,10 +514,8 @@
                 </button>
               </div>
 
-              <!-- Quick Presets -->
               <div id="quote-preset-buttons" class="flex flex-wrap gap-1.5"></div>
 
-              <!-- Editable Table -->
               <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse text-sm min-w-[520px]">
                   <thead>
@@ -540,7 +531,6 @@
                 </table>
               </div>
 
-              <!-- Discount & Estimate Total -->
               <div class="flex flex-col sm:flex-row sm:items-center justify-end gap-4 pt-3 border-t border-slate-100">
                 <div class="flex items-center gap-2">
                   <label for="quote-discount" class="text-xs font-bold text-slate-600 uppercase">Package Discount (₹)</label>
@@ -618,7 +608,7 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 3: EVENTS (LIST / TABLE VIEW) ==================== -->
+      <!-- ==================== TAB 3: EVENTS ==================== -->
       <section id="tab-events" class="tab-content hidden tab-fade space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
@@ -630,7 +620,6 @@
           </button>
         </div>
 
-        <!-- Search & Status Filter Pills -->
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col md:flex-row gap-3 md:items-center justify-between">
           <div class="relative flex-1">
             <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400"><i class="fa-solid fa-magnifying-glass"></i></span>
@@ -645,7 +634,6 @@
           </div>
         </div>
 
-        <!-- Events Table -->
         <div id="events-table-wrap" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-sm min-w-[960px]">
@@ -666,7 +654,6 @@
           </div>
         </div>
 
-        <!-- Empty State -->
         <div id="events-empty" class="hidden bg-white rounded-2xl border border-dashed border-slate-300 p-12 text-center">
           <div class="w-14 h-14 mx-auto rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mb-3">
             <i class="fa-solid fa-calendar-xmark text-xl"></i>
@@ -676,7 +663,7 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 4: DUES (INSTALLMENTS) ==================== -->
+      <!-- ==================== TAB 4: DUES ==================== -->
       <section id="tab-dues" class="tab-content hidden tab-fade space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
@@ -708,7 +695,7 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 5: REPORTS (MONTHLY REPORTS + BACKUP) ==================== -->
+      <!-- ==================== TAB 5: REPORTS & BACKUP ==================== -->
       <section id="tab-reports" class="tab-content hidden tab-fade space-y-6">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div>
@@ -780,13 +767,13 @@
     </main>
   </div>
 
-  <!-- ==================== 3. ACCOUNT, UPI ID & STAFF USERS MODAL ==================== -->
+  <!-- ==================== 3. ACCOUNT, UPI & CONTACT SETTINGS MODAL ==================== -->
   <div id="user-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/65 backdrop-blur-sm no-print">
     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
       <div class="p-5 bg-indigo-950 text-white flex items-center justify-between">
         <div>
-          <h3 class="text-base font-extrabold">Account, UPI &amp; Staff Users</h3>
-          <p class="text-xs text-amber-400">Configure UPI QR ID or manage staff accounts</p>
+          <h3 class="text-base font-extrabold">Account, UPI &amp; Studio Settings</h3>
+          <p class="text-xs text-amber-400">Synced with Supabase &amp; saved locally</p>
         </div>
         <button type="button" onclick="closeUserModal()" class="w-8 h-8 rounded-lg hover:bg-white/10 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
       </div>
@@ -800,14 +787,14 @@
           </div>
           <div>
             <label class="block text-[11px] font-bold text-slate-600 mb-1">UPI ID (PhonePe / GPay / Paytm)</label>
-            <input id="setting-upi-id" type="text" placeholder="e.g. srivarsha@ybl" class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-white text-sm outline-none focus:ring-2 focus:ring-amber-500" />
+            <input id="setting-upi-id" type="text" placeholder="e.g. srivarshadigitalevents@ybl" class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-white text-sm outline-none focus:ring-2 focus:ring-amber-500" />
           </div>
           <button type="submit" class="w-full py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-indigo-950 text-xs font-extrabold transition">
             Save UPI ID
           </button>
         </form>
 
-        <!-- Studio Mobile Number Settings -->
+        <!-- Studio Contact Details -->
         <form id="phone-save-form" class="p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-200 space-y-2.5">
           <div class="flex items-center gap-2 text-xs font-extrabold text-indigo-950 uppercase">
             <i class="fa-solid fa-address-card text-indigo-700"></i>
@@ -815,15 +802,15 @@
           </div>
           <div>
             <label class="block text-[11px] font-bold text-slate-600 mb-1">Mobile Number 1 (Primary)</label>
-            <input id="setting-studio-phone" type="tel" placeholder="e.g. 9876543210" class="w-full px-3 py-2 rounded-xl border border-indigo-300 bg-white text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+            <input id="setting-studio-phone" type="tel" placeholder="e.g. 9542075181" class="w-full px-3 py-2 rounded-xl border border-indigo-300 bg-white text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
           <div>
             <label class="block text-[11px] font-bold text-slate-600 mb-1">Mobile Number 2 (Optional)</label>
-            <input id="setting-studio-phone2" type="tel" placeholder="e.g. 9123456789" class="w-full px-3 py-2 rounded-xl border border-indigo-300 bg-white text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+            <input id="setting-studio-phone2" type="tel" placeholder="e.g. 8074211856" class="w-full px-3 py-2 rounded-xl border border-indigo-300 bg-white text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
           <div>
             <label class="block text-[11px] font-bold text-slate-600 mb-1">Email ID (Optional)</label>
-            <input id="setting-studio-email" type="email" placeholder="e.g. srivarshaevents@gmail.com" class="w-full px-3 py-2 rounded-xl border border-indigo-300 bg-white text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+            <input id="setting-studio-email" type="email" placeholder="e.g. Srivarshadigital@gmail.com" class="w-full px-3 py-2 rounded-xl border border-indigo-300 bg-white text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
           <button type="submit" class="w-full py-2 rounded-xl bg-indigo-950 hover:bg-indigo-900 text-amber-400 text-xs font-extrabold transition">
             Save Contact Details
@@ -1016,7 +1003,6 @@
         </div>
 
         <div class="flex flex-col sm:flex-row justify-between items-start gap-6 border-t border-slate-200 pt-4">
-          <!-- UPI QR Code on Print Invoice -->
           <div id="inv-qr-wrap" class="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
             <img id="inv-qr-img" src="" alt="UPI QR" class="w-24 h-24 rounded-lg border border-slate-200 bg-white p-1" />
             <div class="text-xs">
@@ -1121,7 +1107,7 @@
     const K_PHONE2 = 'svde_studio_phone2_v4';
     const K_EMAIL = 'svde_studio_email_v4';
 
-    // Hardcoded silent Supabase credentials
+    // Supabase project URL (without /rest/v1/) and Anon Key
     const SUPABASE_URL = 'https://iilrbznicvlojepfcovs.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlpbHJiem5pY3Zsb2plcGZjb3ZzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgwNDQ2NDEsImV4cCI6MjExMzYyMDY0MX0.GW1JiSCrPrO2juIe-i15PH9370Gh0-bg9hRbdaHgjYc';
 
@@ -1191,37 +1177,21 @@
       return { phone1: currentStudioPhone, phone2: currentStudioPhone2, email: currentStudioEmail };
     }
 
-    function getStudioPhone() {
-      return loadStudioContact().phone1;
-    }
-
     // ==================== UPI QR HELPER ====================
     let currentUpiId = DEFAULT_UPI_ID;
 
     function loadUpiId() {
       try {
         const saved = localStorage.getItem(K_UPI) || sessionStorage.getItem(K_UPI);
-        if (saved && saved.trim()) {
-          currentUpiId = saved.trim();
-        }
-      } catch (e) {
-        console.warn('Could not read UPI ID from storage:', e);
-      }
+        if (saved && saved.trim()) currentUpiId = saved.trim();
+      } catch (e) {}
       return currentUpiId;
     }
 
     function saveUpiId(val) {
       currentUpiId = String(val || '').trim() || DEFAULT_UPI_ID;
-      try {
-        localStorage.setItem(K_UPI, currentUpiId);
-      } catch (e) {
-        console.warn('localStorage blocked for UPI ID, using sessionStorage fallback:', e);
-      }
-      try {
-        sessionStorage.setItem(K_UPI, currentUpiId);
-      } catch (e) {
-        console.warn('sessionStorage blocked for UPI ID:', e);
-      }
+      try { localStorage.setItem(K_UPI, currentUpiId); } catch (e) {}
+      try { sessionStorage.setItem(K_UPI, currentUpiId); } catch (e) {}
       return currentUpiId;
     }
 
@@ -1302,12 +1272,8 @@
 
     // ==================== LOCAL STORAGE CACHE ====================
     function loadLocalCache() {
-      try {
-        events = JSON.parse(localStorage.getItem(K_EVENTS)) || [];
-      } catch (e) { events = []; }
-      try {
-        quotes = JSON.parse(localStorage.getItem(K_QUOTES)) || [];
-      } catch (e) { quotes = []; }
+      try { events = JSON.parse(localStorage.getItem(K_EVENTS)) || []; } catch (e) { events = []; }
+      try { quotes = JSON.parse(localStorage.getItem(K_QUOTES)) || []; } catch (e) { quotes = []; }
       try {
         const cached = JSON.parse(localStorage.getItem(K_USERS));
         users = Array.isArray(cached) && cached.length > 0 ? cached : [...DEFAULT_USERS];
@@ -1341,7 +1307,7 @@
       document.getElementById('badge-dues-mobile').textContent = duesCnt;
     }
 
-    // ==================== SILENT SUPABASE SYNC ====================
+    // ==================== SUPABASE SYNC ====================
     function initSupabase() {
       const badge = document.getElementById('sync-status-badge');
       try {
@@ -1426,13 +1392,9 @@
           full_name: userObj.full_name || userObj.username,
           updated_at: new Date().toISOString()
         }, { onConflict: 'username' });
-        if (error) {
-          console.error('Supabase upsert user error:', error);
-          return { ok: false, error: error.message };
-        }
+        if (error) return { ok: false, error: error.message };
         return { ok: true };
       } catch (e) {
-        console.error('syncUpsertUser exception:', e);
         return { ok: false, error: e.message || 'Network error' };
       }
     }
@@ -1456,18 +1418,11 @@
 
     async function syncUpsertEvent(eventObj) {
       saveLocalEvents();
-      if (!sbClient) {
-        showToast('Supabase not connected (saved locally only).', 'error');
-        return;
-      }
+      if (!sbClient) return;
       try {
         const { error } = await sbClient.from('svde_photo_orders').upsert(eventToRow(eventObj), { onConflict: 'id' });
-        if (error) {
-          console.error('Supabase upsert event error:', error);
-          showToast(`Supabase save error: ${error.message}`, 'error');
-        }
+        if (error) showToast(`Supabase save error: ${error.message}`, 'error');
       } catch (e) {
-        console.error('syncUpsertEvent exception:', e);
         showToast(`Supabase error: ${e.message || 'Network error'}`, 'error');
       }
     }
@@ -1476,35 +1431,24 @@
       saveLocalEvents();
       if (!sbClient) return;
       try {
-        const { error } = await sbClient.from('svde_photo_orders').delete().eq('id', id);
-        if (error) console.error('Supabase delete event error:', error);
-      } catch (e) {
-        console.error('syncDeleteEvent exception:', e);
-      }
+        await sbClient.from('svde_photo_orders').delete().eq('id', id);
+      } catch (e) {}
     }
 
-    // ==================== SUPABASE SETTINGS SYNC (UPI & CONTACT) ====================
     async function syncFetchSettings() {
       if (!sbClient) return;
       try {
         const { data, error } = await sbClient.from('svde_settings').select('key, value');
-        if (error) {
-          console.error('Supabase fetch settings error:', error);
-          return;
-        }
-        if (Array.isArray(data) && data.length > 0) {
-          let p1 = currentStudioPhone, p2 = currentStudioPhone2, em = currentStudioEmail;
-          data.forEach(row => {
-            if (row.key === 'upi_id' && row.value) saveUpiId(row.value);
-            if (row.key === 'studio_phone_1' && row.value) p1 = row.value;
-            if (row.key === 'studio_phone_2' && row.value !== undefined) p2 = row.value;
-            if (row.key === 'studio_email' && row.value !== undefined) em = row.value;
-          });
-          saveStudioContact(p1, p2, em);
-        }
-      } catch (e) {
-        console.error('syncFetchSettings exception:', e);
-      }
+        if (error || !Array.isArray(data)) return;
+        let p1 = currentStudioPhone, p2 = currentStudioPhone2, em = currentStudioEmail;
+        data.forEach(row => {
+          if (row.key === 'upi_id' && row.value) saveUpiId(row.value);
+          if (row.key === 'studio_phone_1' && row.value) p1 = row.value;
+          if (row.key === 'studio_phone_2' && row.value !== undefined) p2 = row.value;
+          if (row.key === 'studio_email' && row.value !== undefined) em = row.value;
+        });
+        saveStudioContact(p1, p2, em);
+      } catch (e) {}
     }
 
     async function syncUpsertSetting(key, value) {
@@ -1515,56 +1459,78 @@
           value: String(value || ''),
           updated_at: new Date().toISOString()
         }, { onConflict: 'key' });
-        if (error) {
-          console.error('Supabase upsert setting error:', error);
-          return { ok: false, error: error.message };
-        }
+        if (error) return { ok: false, error: error.message };
         return { ok: true };
       } catch (e) {
-        console.error('syncUpsertSetting exception:', e);
         return { ok: false, error: e.message || 'Network error' };
       }
     }
 
-    document.getElementById('toggle-login-pwd').addEventListener('click', () => {
-    document.getElementById('upi-save-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const val = document.getElementById('setting-upi-id').value.trim();
-      if (!val) return showToast('Please enter a valid UPI ID.', 'error');
-      const saved = saveUpiId(val);
-      document.getElementById('setting-upi-id').value = saved;
-      // Update currently visible QR modals if open
-      const qrUpiEl = document.getElementById('qr-modal-upi');
-      if (qrUpiEl) qrUpiEl.textContent = saved;
-      const invQrUpiEl = document.getElementById('inv-qr-upi');
-      if (invQrUpiEl) invQrUpiEl.textContent = saved;
+    // ==================== AUTH ====================
+    function showDashboard() {
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('main-app').classList.remove('hidden');
+      document.getElementById('logged-user-label').textContent = (currentUser && (currentUser.full_name || currentUser.username)) || 'Admin';
+      initApp();
+    }
 
-      const res = await syncUpsertSetting('upi_id', saved);
-      if (res.ok) {
-        showToast(`UPI ID saved to Supabase: ${saved}`);
+    function checkAuth() {
+      loadLocalCache();
+      initSupabase();
+      const rawSession = localStorage.getItem(K_AUTH) || sessionStorage.getItem(K_AUTH);
+      if (rawSession) {
+        try { currentUser = JSON.parse(rawSession); } catch (e) { currentUser = { username: 'admin', role: 'admin', full_name: 'Studio Admin' }; }
+        showDashboard();
       } else {
-        showToast(`Saved locally, Supabase error: ${res.error}`, 'error');
+        document.getElementById('login-screen').classList.remove('hidden');
+        document.getElementById('main-app').classList.add('hidden');
+        if (sbClient) { syncFetchUsers(); syncFetchSettings(); }
+      }
+    }
+
+    document.getElementById('toggle-login-pwd').addEventListener('click', () => {
+      const inp = document.getElementById('login-password');
+      const ic = document.querySelector('#toggle-login-pwd i');
+      if (inp.type === 'password') {
+        inp.type = 'text';
+        ic.classList.replace('fa-eye', 'fa-eye-slash');
+      } else {
+        inp.type = 'password';
+        ic.classList.replace('fa-eye-slash', 'fa-eye');
       }
     });
 
-    document.getElementById('phone-save-form').addEventListener('submit', async (e) => {
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const p1 = document.getElementById('setting-studio-phone').value.trim();
-      const p2 = document.getElementById('setting-studio-phone2').value.trim();
-      const em = document.getElementById('setting-studio-email').value.trim();
-      if (!p1) return showToast('Please enter at least one mobile number.', 'error');
-      const saved = saveStudioContact(p1, p2, em);
-      document.getElementById('setting-studio-phone').value = saved.phone1;
-      document.getElementById('setting-studio-phone2').value = saved.phone2;
-      document.getElementById('setting-studio-email').value = saved.email;
+      const u = document.getElementById('login-username').value.trim();
+      const p = document.getElementById('login-password').value.trim();
+      const errEl = document.getElementById('login-error');
+      errEl.classList.add('hidden');
 
-      const r1 = await syncUpsertSetting('studio_phone_1', saved.phone1);
-      await syncUpsertSetting('studio_phone_2', saved.phone2);
-      await syncUpsertSetting('studio_email', saved.email);
-      if (r1.ok) {
-        showToast('Studio contact details saved to Supabase!');
+      let matchedUser = users.find(x => String(x.username).toLowerCase() === u.toLowerCase() && String(x.password) === p);
+
+      if (!matchedUser && sbClient) {
+        try {
+          const { data } = await sbClient.from('svde_users').select('username, password, role, full_name').eq('username', u).maybeSingle();
+          if (data && String(data.password) === p) {
+            matchedUser = data;
+            const idx = users.findIndex(x => String(x.username).toLowerCase() === String(data.username).toLowerCase());
+            if (idx !== -1) users[idx] = data;
+            else users.push(data);
+            saveLocalUsers();
+          }
+        } catch (err) {}
+      }
+
+      if (matchedUser) {
+        currentUser = { username: matchedUser.username, role: matchedUser.role || 'admin', full_name: matchedUser.full_name || matchedUser.username };
+        try { localStorage.setItem(K_AUTH, JSON.stringify(currentUser)); } catch (e) {}
+        try { sessionStorage.setItem(K_AUTH, JSON.stringify(currentUser)); } catch (e) {}
+        document.getElementById('login-password').value = '';
+        showDashboard();
+        showToast(`Welcome back, ${currentUser.full_name}!`);
       } else {
-        showToast(`Saved locally, Supabase error: ${r1.error}`, 'error');
+        errEl.classList.remove('hidden');
       }
     });
 
@@ -1636,23 +1602,20 @@
       try {
         const { error } = await sbClient.auth.signInWithOtp({
           email: email,
-          options: {
-            shouldCreateUser: true
-          }
+          options: { shouldCreateUser: true }
         });
-
         if (error) {
           errEl.textContent = `Supabase OTP error: ${error.message}`;
           errEl.classList.remove('hidden');
         } else {
           otpSentViaSupabase = true;
           document.getElementById('fp-otp-section').classList.remove('hidden');
-          hintEl.textContent = `OTP sent to ${email} via Supabase. Please check your Inbox/Spam folder.`;
+          hintEl.textContent = `OTP sent to ${email} via Supabase. Check Inbox/Spam.`;
           hintEl.classList.remove('hidden');
           showToast(`OTP sent to ${email}!`);
         }
       } catch (err) {
-        errEl.textContent = 'Failed to send OTP via Supabase. Please try again.';
+        errEl.textContent = 'Failed to send OTP via Supabase.';
         errEl.classList.remove('hidden');
       } finally {
         btn.disabled = false;
@@ -1675,13 +1638,11 @@
         errEl.classList.remove('hidden');
         return;
       }
-
       if (!otpInput || otpInput.length < 6) {
         errEl.textContent = 'Please enter the 6-digit OTP from your email.';
         errEl.classList.remove('hidden');
         return;
       }
-
       if (!newPwd) {
         errEl.textContent = 'Please enter a new password.';
         errEl.classList.remove('hidden');
@@ -1704,24 +1665,19 @@
           token: otpInput,
           type: 'email'
         });
-
         if (verifyError) {
           errEl.textContent = `Invalid or expired OTP: ${verifyError.message}`;
           errEl.classList.remove('hidden');
           return;
         }
-
         const updatedUser = { ...matchedUser, password: newPwd };
         const res = await syncUpsertUser(updatedUser);
         otpSentViaSupabase = false;
         closeForgotPwdModal();
         document.getElementById('login-username').value = updatedUser.username;
         document.getElementById('login-password').value = '';
-        if (res.ok) {
-          showToast('Password reset & synced to Supabase! You can now sign in.');
-        } else {
-          showToast(`Saved locally, but Supabase failed: ${res.error}`, 'error');
-        }
+        if (res.ok) showToast('Password reset & synced to Supabase!');
+        else showToast(`Saved locally, Supabase error: ${res.error}`, 'error');
       } catch (err) {
         errEl.textContent = 'Verification failed. Please try again.';
         errEl.classList.remove('hidden');
@@ -1757,7 +1713,7 @@
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
 
-    // ==================== USER / UPI MODAL ====================
+    // ==================== USER / UPI / CONTACT MODAL ====================
     function openUserModal() {
       const contact = loadStudioContact();
       document.getElementById('setting-upi-id').value = getUpiId();
@@ -1776,21 +1732,23 @@
 
     document.getElementById('open-user-modal-btn').addEventListener('click', openUserModal);
 
-    document.getElementById('upi-save-form').addEventListener('submit', (e) => {
+    document.getElementById('upi-save-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const val = document.getElementById('setting-upi-id').value.trim();
       if (!val) return showToast('Please enter a valid UPI ID.', 'error');
       const saved = saveUpiId(val);
       document.getElementById('setting-upi-id').value = saved;
-      // Update currently visible QR modals if open
       const qrUpiEl = document.getElementById('qr-modal-upi');
       if (qrUpiEl) qrUpiEl.textContent = saved;
       const invQrUpiEl = document.getElementById('inv-qr-upi');
       if (invQrUpiEl) invQrUpiEl.textContent = saved;
-      showToast(`UPI ID saved: ${saved}`);
+
+      const res = await syncUpsertSetting('upi_id', saved);
+      if (res.ok) showToast(`UPI ID saved to Supabase: ${saved}`);
+      else showToast(`Saved locally, Supabase error: ${res.error}`, 'error');
     });
 
-    document.getElementById('phone-save-form').addEventListener('submit', (e) => {
+    document.getElementById('phone-save-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const p1 = document.getElementById('setting-studio-phone').value.trim();
       const p2 = document.getElementById('setting-studio-phone2').value.trim();
@@ -1800,7 +1758,12 @@
       document.getElementById('setting-studio-phone').value = saved.phone1;
       document.getElementById('setting-studio-phone2').value = saved.phone2;
       document.getElementById('setting-studio-email').value = saved.email;
-      showToast('Studio contact details saved!');
+
+      const r1 = await syncUpsertSetting('studio_phone_1', saved.phone1);
+      await syncUpsertSetting('studio_phone_2', saved.phone2);
+      await syncUpsertSetting('studio_email', saved.email);
+      if (r1.ok) showToast('Studio contact details saved to Supabase!');
+      else showToast(`Saved locally, Supabase error: ${r1.error}`, 'error');
     });
 
     document.getElementById('change-pwd-form').addEventListener('submit', async (e) => {
@@ -1819,11 +1782,8 @@
       const res = await syncUpsertUser(updatedUser);
       document.getElementById('cp-new-password').value = '';
       document.getElementById('cp-confirm-password').value = '';
-      if (res.ok) {
-        showToast('Password updated in Supabase!');
-      } else {
-        showToast(`Saved locally, but Supabase error: ${res.error}`, 'error');
-      }
+      if (res.ok) showToast('Password updated in Supabase!');
+      else showToast(`Saved locally, Supabase error: ${res.error}`, 'error');
     });
 
     function renderUsersList() {
@@ -1837,6 +1797,108 @@
           <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${u.role === 'admin' ? 'bg-indigo-100 text-indigo-800' : 'bg-slate-200 text-slate-700'}">${escapeHtml(u.role || 'staff')}</span>
         </div>
       `).join('');
+    }
+
+    // ==================== EXPORT / IMPORT JSON BACKUP ====================
+    document.getElementById('export-backup-btn').addEventListener('click', () => {
+      const backup = {
+        app: STUDIO_NAME,
+        version: 'v5',
+        exportedAt: new Date().toISOString(),
+        upiId: getUpiId(),
+        events,
+        quotes,
+        users
+      };
+      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `svde-backup-${todayISO()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('JSON Backup downloaded!');
+    });
+
+    document.getElementById('import-backup-btn').addEventListener('click', () => {
+      document.getElementById('import-backup-input').click();
+    });
+
+    document.getElementById('import-backup-input').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          const importedEvents = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.events) ? parsed.events : null);
+          if (!importedEvents) return showToast('Invalid backup JSON file.', 'error');
+
+          if (parsed.upiId) saveUpiId(String(parsed.upiId).trim());
+          if (Array.isArray(parsed.quotes)) {
+            parsed.quotes.forEach(iq => {
+              if (!iq || !iq.id) return;
+              const idx = quotes.findIndex(x => x.id === iq.id);
+              if (idx !== -1) quotes[idx] = iq;
+              else quotes.push(iq);
+            });
+            saveLocalQuotes();
+          }
+          if (Array.isArray(parsed.users) && parsed.users.length > 0) {
+            parsed.users.forEach(ru => {
+              const idx = users.findIndex(lu => String(lu.username).toLowerCase() === String(ru.username).toLowerCase());
+              if (idx !== -1) users[idx] = ru;
+              else users.push(ru);
+            });
+            saveLocalUsers();
+          }
+          importedEvents.forEach(imp => {
+            if (!imp || !imp.id) return;
+            const idx = events.findIndex(x => x.id === imp.id);
+            if (idx !== -1) events[idx] = imp;
+            else events.push(imp);
+          });
+          saveLocalEvents();
+
+          if (sbClient) {
+            try {
+              const rows = importedEvents.filter(x => x && x.id).map(eventToRow);
+              if (rows.length > 0) await sbClient.from('svde_photo_orders').upsert(rows, { onConflict: 'id' });
+            } catch (err) {}
+          }
+
+          renderEvents();
+          renderQuotes();
+          renderDues();
+          renderReports();
+          showToast(`Imported ${importedEvents.length} event(s)!`);
+        } catch (err) {
+          showToast('Failed to read JSON file.', 'error');
+        } finally {
+          e.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    // ==================== QUICK UPI QR MODAL ====================
+    function openQrModal(id) {
+      const o = events.find(x => x.id === id);
+      if (!o) return;
+      const t = calcTotals(o);
+      const amtToPay = t.balance > 0 ? t.balance : t.total;
+      document.getElementById('qr-modal-sub').textContent = `${o.id} • ${o.eventType}`;
+      document.getElementById('qr-modal-client').textContent = o.customerName;
+      document.getElementById('qr-modal-amount').textContent = fmtINR(amtToPay);
+      document.getElementById('qr-modal-upi').textContent = getUpiId();
+      document.getElementById('qr-modal-img').src = buildUpiQrUrl(amtToPay, `Invoice ${o.id}`);
+      document.getElementById('qr-modal').classList.remove('hidden');
+    }
+
+    function closeQrModal() {
+      document.getElementById('qr-modal').classList.add('hidden');
     }
 
     // ==================== PACKAGE QUOTATION TAB ====================
