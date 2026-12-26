@@ -1403,6 +1403,39 @@
       };
     }
 
+    function quoteToRow(q) {
+      return {
+        id: q.id,
+        quote_date: q.quoteDate || todayISO(),
+        valid_until: q.validUntil || '',
+        customer_name: q.customerName || '',
+        customer_phone: q.phone || '',
+        event_type: q.eventType || 'Wedding',
+        event_date: q.eventDate || '',
+        event_location: q.venue || '',
+        notes: q.notes || '',
+        discount: Number(q.discount) || 0,
+        items: q.items || [],
+        updated_at: new Date().toISOString()
+      };
+    }
+
+    function rowToQuote(r) {
+      return {
+        id: r.id,
+        quoteDate: r.quote_date || todayISO(),
+        validUntil: r.valid_until || '',
+        customerName: r.customer_name || '',
+        phone: r.customer_phone || '',
+        eventType: r.event_type || 'Wedding',
+        eventDate: r.event_date || '',
+        venue: r.event_location || '',
+        notes: r.notes || '',
+        discount: Number(r.discount) || 0,
+        items: Array.isArray(r.items) ? r.items : []
+      };
+    }
+
     async function syncFetchUsers() {
       if (!sbClient) return;
       try {
@@ -1475,6 +1508,38 @@
       if (!sbClient) return;
       try {
         await sbClient.from('svde_photo_orders').delete().eq('id', id);
+      } catch (e) {}
+    }
+
+    async function syncFetchQuotes() {
+      if (!sbClient) return;
+      try {
+        const { data, error } = await sbClient.from('svde_quotations').select('*').order('created_at', { ascending: false });
+        if (error) return;
+        if (Array.isArray(data)) {
+          quotes = data.map(rowToQuote);
+          saveLocalQuotes();
+          renderQuotes();
+        }
+      } catch (e) {}
+    }
+
+    async function syncUpsertQuote(quoteObj) {
+      saveLocalQuotes();
+      if (!sbClient) return;
+      try {
+        const { error } = await sbClient.from('svde_quotations').upsert(quoteToRow(quoteObj), { onConflict: 'id' });
+        if (error) showToast(`Quotation Supabase error: ${error.message}`, 'error');
+      } catch (e) {
+        showToast(`Supabase error: ${e.message || 'Network error'}`, 'error');
+      }
+    }
+
+    async function syncDeleteQuote(id) {
+      saveLocalQuotes();
+      if (!sbClient) return;
+      try {
+        await sbClient.from('svde_quotations').delete().eq('id', id);
       } catch (e) {}
     }
 
@@ -1924,6 +1989,12 @@
               else quotes.push(iq);
             });
             saveLocalQuotes();
+            if (sbClient) {
+              try {
+                const qRows = parsed.quotes.filter(x => x && x.id).map(quoteToRow);
+                if (qRows.length > 0) await sbClient.from('svde_quotations').upsert(qRows, { onConflict: 'id' });
+              } catch (err) {}
+            }
           }
           if (Array.isArray(parsed.users) && parsed.users.length > 0) {
             parsed.users.forEach(ru => {
@@ -2078,7 +2149,7 @@
 
     document.getElementById('reset-quote-btn').addEventListener('click', resetQuoteForm);
 
-    function handleSaveQuote(shouldPrint = false) {
+    async function handleSaveQuote(shouldPrint = false) {
       if (currentQuoteItems.length === 0) return showToast('Please add at least one package item.', 'error');
       const custName = document.getElementById('quote-customer-name').value.trim();
       const phone = document.getElementById('quote-phone').value.trim();
@@ -2108,19 +2179,19 @@
         quotes.unshift(qObj);
         showToast(`Quotation ${id} saved!`);
       }
-      saveLocalQuotes();
+      await syncUpsertQuote(qObj);
       resetQuoteForm();
       renderQuotes();
       if (shouldPrint) openPrintQuoteModal(id);
     }
 
-    document.getElementById('quote-form').addEventListener('submit', (e) => {
+    document.getElementById('quote-form').addEventListener('submit', async (e) => {
       e.preventDefault();
-      handleSaveQuote(false);
+      await handleSaveQuote(false);
     });
 
-    document.getElementById('save-and-print-quote-btn').addEventListener('click', () => {
-      handleSaveQuote(true);
+    document.getElementById('save-and-print-quote-btn').addEventListener('click', async () => {
+      await handleSaveQuote(true);
     });
 
     function renderQuotes() {
@@ -2192,9 +2263,9 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function deleteQuote(id) {
+    async function deleteQuote(id) {
       quotes = quotes.filter(x => x.id !== id);
-      saveLocalQuotes();
+      await syncDeleteQuote(id);
       renderQuotes();
       showToast('Quotation deleted.');
     }
@@ -3052,6 +3123,7 @@
       }
       if (sbClient) {
         syncFetchEvents();
+        syncFetchQuotes();
         syncFetchUsers();
         syncFetchSettings();
       }
