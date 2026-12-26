@@ -1086,6 +1086,13 @@
       return '₹' + Math.round(Number(n) || 0).toLocaleString('en-IN');
     }
 
+    function fmtDate(iso) {
+      if (!iso) return '-';
+      const parts = String(iso).split('T')[0].split('-');
+      if (parts.length !== 3) return iso;
+      return `${parts[2]}-${parts[1]}-${parts[0]}`;
+    }
+
     function todayISO() {
       return new Date().toISOString().split('T')[0];
     }
@@ -2037,7 +2044,7 @@
       document.getElementById('q-preview-no').textContent = document.getElementById('quote-no').value;
       document.getElementById('q-preview-customer').textContent = document.getElementById('quote-customer-name').value.trim() || 'New Client';
       document.getElementById('q-preview-event').textContent = document.getElementById('quote-event-type').value;
-      document.getElementById('q-preview-date').textContent = document.getElementById('quote-event-date').value || '-';
+      document.getElementById('q-preview-date').textContent = fmtDate(document.getElementById('quote-event-date').value);
       document.getElementById('q-preview-count').textContent = currentQuoteItems.length;
       document.getElementById('q-preview-subtotal').textContent = fmtINR(subtotal);
       document.getElementById('q-preview-discount').textContent = '- ' + fmtINR(discount);
@@ -2144,10 +2151,10 @@
             </td>
             <td class="py-3 px-4">
               <p class="font-semibold text-slate-800">${escapeHtml(item.eventType)}</p>
-              <p class="text-xs text-slate-500">${escapeHtml(item.eventDate || '-')}</p>
+              <p class="text-xs text-slate-500">${fmtDate(item.eventDate)}</p>
             </td>
             <td class="py-3 px-4 text-right font-extrabold text-indigo-950">${fmtINR(tot)}</td>
-            <td class="py-3 px-4 text-xs text-amber-700 font-semibold">${escapeHtml(item.validUntil || '-')}</td>
+            <td class="py-3 px-4 text-xs text-amber-700 font-semibold">${fmtDate(item.validUntil)}</td>
             <td class="py-3 px-4 text-right whitespace-nowrap">
               <div class="inline-flex items-center gap-1">
                 <button type="button" onclick="convertQuoteToBill('${escapeHtml(item.id)}')" title="Convert to Bill" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold transition">To Bill</button>
@@ -2227,16 +2234,16 @@
       document.getElementById('inv-to-label').textContent = 'Quotation For';
       document.getElementById('inv-total-label').textContent = 'Estimated Total:';
       document.getElementById('inv-no').textContent = q.id;
-      document.getElementById('inv-bill-date').textContent = `Quote Date: ${q.quoteDate || todayISO()}`;
+      document.getElementById('inv-bill-date').textContent = `Quote Date: ${fmtDate(q.quoteDate || todayISO())}`;
       updateStudioContactDOM();
       const validEl = document.getElementById('inv-valid-date');
       validEl.classList.remove('hidden');
-      validEl.textContent = q.validUntil ? `Valid Until: ${q.validUntil}` : '';
+      validEl.textContent = q.validUntil ? `Valid Until: ${fmtDate(q.validUntil)}` : '';
 
       document.getElementById('inv-cust-name').textContent = q.customerName;
       document.getElementById('inv-cust-phone').textContent = `Ph: ${q.phone}`;
       document.getElementById('inv-event-type').textContent = q.eventType;
-      document.getElementById('inv-event-date').textContent = q.eventDate ? `Expected Date: ${q.eventDate}` : '';
+      document.getElementById('inv-event-date').textContent = q.eventDate ? `Expected Date: ${fmtDate(q.eventDate)}` : '';
       document.getElementById('inv-venue').textContent = q.venue ? `Venue: ${q.venue}` : '';
 
       document.getElementById('inv-items-tbody').innerHTML = (q.items || []).map((it, idx) => `
@@ -2282,9 +2289,9 @@
       msg += `Photography & Video Package Quotation\n\n`;
       msg += `Quotation No: *${q.id}*\n`;
       msg += `Client: *${q.customerName}*\n`;
-      msg += `Event: *${q.eventType}*${q.eventDate ? ` (${q.eventDate})` : ''}\n`;
+      msg += `Event: *${q.eventType}*${q.eventDate ? ` (${fmtDate(q.eventDate)})` : ''}\n`;
       if (q.venue) msg += `Venue: ${q.venue}\n`;
-      if (q.validUntil) msg += `Valid Until: ${q.validUntil}\n`;
+      if (q.validUntil) msg += `Valid Until: ${fmtDate(q.validUntil)}\n`;
       msg += `\n*Package Details:*\n`;
       (q.items || []).forEach(it => {
         msg += `• ${it.name} x${it.qty} = ${fmtINR((Number(it.qty) || 0) * (Number(it.rate) || 0))}\n`;
@@ -2469,7 +2476,7 @@
       document.getElementById('preview-inv-no').textContent = document.getElementById('bill-invoice-no').value;
       document.getElementById('preview-customer').textContent = document.getElementById('bill-customer-name').value.trim() || 'New Client';
       document.getElementById('preview-event').textContent = document.getElementById('bill-event-type').value;
-      document.getElementById('preview-event-date').textContent = document.getElementById('bill-event-date').value || '-';
+      document.getElementById('preview-event-date').textContent = fmtDate(document.getElementById('bill-event-date').value);
       document.getElementById('preview-items-count').textContent = currentItems.length;
       document.getElementById('preview-inst-count').textContent = currentInstallments.filter(p => Number(p.amount) > 0).length;
       document.getElementById('preview-subtotal').textContent = fmtINR(subtotal);
@@ -2614,7 +2621,7 @@
             <p class="text-xs text-slate-500 mt-0.5"><i class="fa-solid fa-phone text-[10px] mr-1 text-slate-400"></i>${escapeHtml(o.phone)}</p>
           </td>
           <td class="py-3.5 px-4 align-middle">
-            <p class="font-bold text-slate-800">${escapeHtml(o.eventType)} <span class="text-xs font-normal text-slate-500">(${escapeHtml(o.eventDate)})</span></p>
+            <p class="font-bold text-slate-800">${escapeHtml(o.eventType)} <span class="text-xs font-normal text-slate-500">(${fmtDate(o.eventDate)})</span></p>
             ${o.venue ? `<p class="text-xs text-slate-500 mt-0.5 truncate max-w-[200px]"><i class="fa-solid fa-location-dot text-[10px] mr-1 text-amber-500"></i>${escapeHtml(o.venue)}</p>` : ''}
           </td>
           <td class="py-3.5 px-4 align-middle text-right font-extrabold text-slate-900 whitespace-nowrap">${fmtINR(t.total)}</td>
@@ -2667,7 +2674,7 @@
                   <tbody class="divide-y divide-slate-100">
                     ${pays.map(p => `
                       <tr>
-                        <td class="py-2 px-3 font-medium text-slate-700 whitespace-nowrap">${escapeHtml(p.date)}</td>
+                        <td class="py-2 px-3 font-medium text-slate-700 whitespace-nowrap">${fmtDate(p.date)}</td>
                         <td class="py-2 px-3 text-slate-600">${escapeHtml(p.note || 'Installment')}</td>
                         <td class="py-2 px-3 whitespace-nowrap">${p.mode === 'Split' ? `Split (Cash: ${fmtINR(p.cashPart)} / PhonePe: ${fmtINR(p.phonepePart)})` : escapeHtml(p.mode)}</td>
                         <td class="py-2 px-3 text-right font-extrabold text-emerald-700 whitespace-nowrap">${fmtINR(p.amount)}</td>
@@ -2755,7 +2762,7 @@
 
       tbody.innerHTML = dueEvents.map(({ o, t }) => {
         const pays = o.payments || [];
-        const lastPay = pays.length > 0 ? pays[pays.length - 1].date : 'No payments';
+        const lastPay = pays.length > 0 ? fmtDate(pays[pays.length - 1].date) : 'No payments';
         return `
           <tr class="hover:bg-slate-50">
             <td class="py-3.5 px-4">
@@ -2763,7 +2770,7 @@
               <p class="font-bold text-slate-900">${escapeHtml(o.customerName)}</p>
               <p class="text-xs text-slate-500">${escapeHtml(o.phone)}</p>
             </td>
-            <td class="py-3.5 px-4 text-xs text-slate-600">${escapeHtml(o.eventDate)}</td>
+            <td class="py-3.5 px-4 text-xs text-slate-600">${fmtDate(o.eventDate)}</td>
             <td class="py-3.5 px-4 text-xs text-slate-500">${escapeHtml(lastPay)}</td>
             <td class="py-3.5 px-4 text-right font-semibold">${fmtINR(t.total)}</td>
             <td class="py-3.5 px-4 text-right font-semibold text-emerald-700">${fmtINR(t.paid)}</td>
@@ -2798,7 +2805,7 @@
       } else {
         hBody.innerHTML = o.payments.map(p => `
           <tr>
-            <td class="py-2 px-3">${escapeHtml(p.date)}</td>
+            <td class="py-2 px-3">${fmtDate(p.date)}</td>
             <td class="py-2 px-3 text-slate-600">${escapeHtml(p.note || '-')}</td>
             <td class="py-2 px-3">${p.mode === 'Split' ? `Split (C:${fmtINR(p.cashPart)}/P:${fmtINR(p.phonepePart)})` : escapeHtml(p.mode)}</td>
             <td class="py-2 px-3 text-right font-bold text-emerald-700">${fmtINR(p.amount)}</td>
@@ -2877,12 +2884,12 @@
       document.getElementById('inv-footer-note').textContent = 'Balance payable before final album / video delivery. Thank you!';
 
       document.getElementById('inv-no').textContent = o.id;
-      document.getElementById('inv-bill-date').textContent = `Bill Date: ${o.billDate || todayISO()}`;
+      document.getElementById('inv-bill-date').textContent = `Bill Date: ${fmtDate(o.billDate || todayISO())}`;
       updateStudioContactDOM();
       document.getElementById('inv-cust-name').textContent = o.customerName;
       document.getElementById('inv-cust-phone').textContent = `Ph: ${o.phone}`;
       document.getElementById('inv-event-type').textContent = o.eventType;
-      document.getElementById('inv-event-date').textContent = `Event Date: ${o.eventDate}`;
+      document.getElementById('inv-event-date').textContent = `Event Date: ${fmtDate(o.eventDate)}`;
       document.getElementById('inv-venue').textContent = o.venue ? `Venue: ${o.venue}` : '';
 
       document.getElementById('inv-items-tbody').innerHTML = (o.items || []).map((it, idx) => `
@@ -2925,7 +2932,7 @@
       } else {
         pb.innerHTML = o.payments.map(p => `
           <tr>
-            <td class="py-2 px-2">${escapeHtml(p.date)}</td>
+            <td class="py-2 px-2">${fmtDate(p.date)}</td>
             <td class="py-2 px-2 text-slate-600">${escapeHtml(p.note || '-')}</td>
             <td class="py-2 px-2">${p.mode === 'Split' ? `Split (C:${fmtINR(p.cashPart)}/P:${fmtINR(p.phonepePart)})` : escapeHtml(p.mode)}</td>
             <td class="py-2 px-2 text-right font-bold text-emerald-700">${fmtINR(p.amount)}</td>
@@ -2950,7 +2957,7 @@
       msg += `Photography & Video Invoice\n\n`;
       msg += `Invoice: *${o.id}*\n`;
       msg += `Client: *${o.customerName}*\n`;
-      msg += `Event: *${o.eventType}* (${o.eventDate})\n`;
+      msg += `Event: *${o.eventType}* (${fmtDate(o.eventDate)})\n`;
       if (o.venue) msg += `Venue: ${o.venue}\n`;
       msg += `\n*Services:*\n`;
       (o.items || []).forEach(it => { msg += `• ${it.name} x${it.qty} = ${fmtINR((Number(it.qty) || 0) * (Number(it.rate) || 0))}\n`; });
@@ -2961,7 +2968,7 @@
       if (t.balance > 0) msg += `\nPay via UPI: *${getUpiId()}*\n`;
       if (o.payments && o.payments.length > 0) {
         msg += `\n*Installment History:*\n`;
-        o.payments.forEach(p => { msg += `- ${p.date}: ${fmtINR(p.amount)} (${p.mode}) ${p.note || ''}\n`; });
+        o.payments.forEach(p => { msg += `- ${fmtDate(p.date)}: ${fmtINR(p.amount)} (${p.mode}) ${p.note || ''}\n`; });
       }
       msg += `\nThank you for choosing ${STUDIO_NAME}!`;
       window.open(`https://wa.me/${wa}?text=${encodeURIComponent(msg)}`, '_blank');
@@ -3007,7 +3014,7 @@
       } else {
         tb.innerHTML = pays.map(p => `
           <tr class="hover:bg-slate-50">
-            <td class="py-3 px-4 text-xs text-slate-600">${escapeHtml(p.date)}</td>
+            <td class="py-3 px-4 text-xs text-slate-600">${fmtDate(p.date)}</td>
             <td class="py-3 px-4 font-mono text-xs font-bold text-indigo-700">${escapeHtml(p.eventId)}</td>
             <td class="py-3 px-4 font-semibold">${escapeHtml(p.customerName)}</td>
             <td class="py-3 px-4 text-xs text-slate-500">${escapeHtml(p.note || '-')}</td>
