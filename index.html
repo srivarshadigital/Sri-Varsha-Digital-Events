@@ -77,7 +77,7 @@
         <button type="submit" id="login-submit-btn" class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-900 to-indigo-950 hover:from-indigo-800 hover:to-indigo-900 text-amber-400 font-bold text-sm shadow-lg transition flex items-center justify-center gap-2">
           <i class="fa-solid fa-right-to-bracket"></i><span>Sign In to Studio Dashboard</span>
         </button>
-        <p class="text-[11px] text-center text-slate-400 pt-1"><i class="fa-solid fa-shield-halved mr-1"></i> Sri Varsha Digital Events &bull; Secure Billing System</p>
+        <p class="text-[11px] text-center text-slate-400 pt-1"><i class="fa-solid fa-shield-halved mr-1"></i> Sri Varsha Digital Events &bull; Secure Cloud Billing</p>
       </form>
     </div>
   </div>
@@ -422,7 +422,7 @@
   <div id="user-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/65 backdrop-blur-sm no-print">
     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
       <div class="p-5 bg-indigo-950 text-white flex items-center justify-between">
-        <div><h3 class="text-base font-extrabold">Account, Packages &amp; Studio Settings</h3><p class="text-xs text-amber-400">Synced with Supabase &amp; saved locally</p></div>
+        <div><h3 class="text-base font-extrabold">Account, Packages &amp; Studio Settings</h3><p class="text-xs text-amber-400">Stored securely in Supabase Cloud</p></div>
         <button type="button" onclick="closeUserModal()" class="w-8 h-8 rounded-lg hover:bg-white/10 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <div class="p-5 space-y-5 max-h-[80vh] overflow-y-auto">
@@ -626,8 +626,7 @@
     function todayISO() { return new Date().toISOString().split('T')[0]; }
     function currentMonthISO() { return todayISO().slice(0, 7); }
     function plusDaysISO(days) {
-      const d = new Date();
-      d.setDate(d.getDate() + days);
+      const d = new Date(); d.setDate(d.getDate() + days);
       return d.toISOString().split('T')[0];
     }
     function escapeHtml(str) {
@@ -639,21 +638,24 @@
     const DEFAULT_STUDIO_PHONE = '9542075181';
     const DEFAULT_STUDIO_PHONE2 = '8074211856';
     const DEFAULT_STUDIO_EMAIL = 'Srivarshadigital@gmail.com';
-    const K_EVENTS = 'svde_photo_orders_v4';
-    const K_QUOTES = 'svde_quotations_v4';
-    const K_USERS = 'svde_users_cache_v4';
     const K_AUTH = 'svde_auth_session_v4';
-    const K_UPI = 'svde_upi_id_v4';
-    const K_PHONE = 'svde_studio_phone_v4';
-    const K_PHONE2 = 'svde_studio_phone2_v4';
-    const K_EMAIL = 'svde_studio_email_v4';
-    const K_PROFILE_PIC = 'svde_profile_pic_v4';
-    const K_PRESETS = 'svde_package_presets_v4';
+
+    // Remove any sensitive/legacy keys from localStorage on load
+    function clearLegacyLocalStorage() {
+      const oldKeys = [
+        'svde_photo_orders_v4', 'svde_quotations_v4', 'svde_users_cache_v4',
+        'svde_upi_id_v4', 'svde_studio_phone_v4', 'svde_studio_phone2_v4',
+        'svde_studio_email_v4', 'svde_profile_pic_v4', 'svde_package_presets_v4'
+      ];
+      oldKeys.forEach(k => {
+        try { localStorage.removeItem(k); } catch (e) {}
+        try { sessionStorage.removeItem(k); } catch (e) {}
+      });
+    }
 
     const SUPABASE_URL = 'https://iilrbznicvlojepfcovs.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlpbHJiem5pY3Zsb2plcGZjb3ZzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgwNDQ2NDEsImV4cCI6MjExMzYyMDY0MX0.GW1JiSCrPrO2juIe-i15PH9370Gh0-bg9hRbdaHgjYc';
 
-    const DEFAULT_USERS = [{ username: 'admin', password: '1234', role: 'admin', full_name: 'Studio Admin' }];
     const DEFAULT_PACKAGE_PRESETS = [
       { name: 'Post Wedding', rate: 35000 },
       { name: 'Pre-Birthday Song', rate: 10000 },
@@ -668,6 +670,7 @@
       { name: 'Drone Coverage', rate: 5000 }
     ];
 
+    // In-memory state only (no sensitive data persisted in browser localStorage)
     let PACKAGE_PRESETS = [...DEFAULT_PACKAGE_PRESETS];
     let currentProfilePicUrl = 'Logo.png';
     let currentStudioPhone = DEFAULT_STUDIO_PHONE;
@@ -679,62 +682,29 @@
     let currentItems = [], currentQuoteItems = [], currentInstallments = [];
     let pendingDeleteId = null, currentStatusFilter = 'ALL', repMonth = currentMonthISO(), initialized = false;
 
-    function loadPackagePresets() {
-      try {
-        const raw = localStorage.getItem(K_PRESETS);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length > 0) { PACKAGE_PRESETS = parsed; return; }
-        }
-      } catch (e) {}
-      PACKAGE_PRESETS = [...DEFAULT_PACKAGE_PRESETS];
-    }
-    function saveLocalPresets() {
-      try { localStorage.setItem(K_PRESETS, JSON.stringify(PACKAGE_PRESETS)); } catch (e) {}
-      renderPresets(); renderQuotePresets(); renderPresetsManager();
-    }
+    function applyPresetsUI() { renderPresets(); renderQuotePresets(); renderPresetsManager(); }
     function applyProfilePic(url) {
       currentProfilePicUrl = (url && url.trim()) ? url.trim() : 'Logo.png';
-      try { localStorage.setItem(K_PROFILE_PIC, currentProfilePicUrl); } catch (e) {}
       const h = document.getElementById('header-profile-pic'), m = document.getElementById('modal-profile-preview');
       if (h) h.src = currentProfilePicUrl;
       if (m) m.src = currentProfilePicUrl;
     }
-    function loadProfilePic() { try { const s = localStorage.getItem(K_PROFILE_PIC); if (s) applyProfilePic(s); } catch (e) {} }
-
-    function loadStudioContact() {
-      try {
-        const p1 = localStorage.getItem(K_PHONE) || sessionStorage.getItem(K_PHONE);
-        if (p1 && p1.trim()) currentStudioPhone = p1.trim();
-        const p2 = localStorage.getItem(K_PHONE2) || sessionStorage.getItem(K_PHONE2);
-        currentStudioPhone2 = (p2 && p2.trim()) ? p2.trim() : DEFAULT_STUDIO_PHONE2;
-        const em = localStorage.getItem(K_EMAIL) || sessionStorage.getItem(K_EMAIL);
-        currentStudioEmail = (em && em.trim()) ? em.trim() : DEFAULT_STUDIO_EMAIL;
-      } catch (e) {}
-      return { phone1: currentStudioPhone, phone2: currentStudioPhone2, email: currentStudioEmail };
-    }
+    function getStudioContact() { return { phone1: currentStudioPhone, phone2: currentStudioPhone2, email: currentStudioEmail }; }
     function formatStudioContactText() {
-      const { phone1, phone2, email } = loadStudioContact();
+      const { phone1, phone2, email } = getStudioContact();
       const phones = [phone1, phone2].filter(Boolean).join(', ');
       return `Chennur, Telangana • Ph: ${phones}${email ? ` • Email: ${email}` : ''}`;
     }
     function updateStudioContactDOM() { const el = document.getElementById('inv-studio-contact'); if (el) el.textContent = formatStudioContactText(); }
-    function saveStudioContact(p1, p2, em) {
+    function setStudioContact(p1, p2, em) {
       currentStudioPhone = String(p1 || '').trim() || DEFAULT_STUDIO_PHONE;
       currentStudioPhone2 = String(p2 || '').trim();
       currentStudioEmail = String(em || '').trim();
-      try { localStorage.setItem(K_PHONE, currentStudioPhone); localStorage.setItem(K_PHONE2, currentStudioPhone2); localStorage.setItem(K_EMAIL, currentStudioEmail); } catch (e) {}
-      try { sessionStorage.setItem(K_PHONE, currentStudioPhone); sessionStorage.setItem(K_PHONE2, currentStudioPhone2); sessionStorage.setItem(K_EMAIL, currentStudioEmail); } catch (e) {}
       updateStudioContactDOM();
-      return { phone1: currentStudioPhone, phone2: currentStudioPhone2, email: currentStudioEmail };
+      return getStudioContact();
     }
-    function loadUpiId() { try { const s = localStorage.getItem(K_UPI) || sessionStorage.getItem(K_UPI); if (s && s.trim()) currentUpiId = s.trim(); } catch (e) {} return currentUpiId; }
-    function saveUpiId(val) {
-      currentUpiId = String(val || '').trim() || DEFAULT_UPI_ID;
-      try { localStorage.setItem(K_UPI, currentUpiId); sessionStorage.setItem(K_UPI, currentUpiId); } catch (e) {}
-      return currentUpiId;
-    }
-    function getUpiId() { return loadUpiId(); }
+    function getUpiId() { return currentUpiId; }
+    function setUpiId(val) { currentUpiId = String(val || '').trim() || DEFAULT_UPI_ID; return currentUpiId; }
     function buildUpiQrUrl(amount, note) {
       const amt = Math.max(0, Math.round(Number(amount) || 0));
       let uri = `upi://pay?pa=${encodeURIComponent(getUpiId())}&pn=${encodeURIComponent(STUDIO_NAME)}&cu=INR`;
@@ -768,16 +738,6 @@
       const status = (total > 0 && balance === 0) ? 'PAID' : (paid > 0 && balance > 0) ? 'PARTIAL' : 'PENDING';
       return { subtotal, discount, total, paid, balance, status };
     }
-
-    function loadLocalCache() {
-      try { events = JSON.parse(localStorage.getItem(K_EVENTS)) || []; } catch (e) { events = []; }
-      try { quotes = JSON.parse(localStorage.getItem(K_QUOTES)) || []; } catch (e) { quotes = []; }
-      try { const c = JSON.parse(localStorage.getItem(K_USERS)); users = Array.isArray(c) && c.length ? c : [...DEFAULT_USERS]; } catch (e) { users = [...DEFAULT_USERS]; }
-      if (!users.some(u => String(u.username).toLowerCase() === 'admin')) users.unshift({ ...DEFAULT_USERS[0] });
-    }
-    function saveLocalEvents() { try { localStorage.setItem(K_EVENTS, JSON.stringify(events)); } catch (e) {} updateBadges(); }
-    function saveLocalQuotes() { try { localStorage.setItem(K_QUOTES, JSON.stringify(quotes)); } catch (e) {} updateBadges(); }
-    function saveLocalUsers() { try { localStorage.setItem(K_USERS, JSON.stringify(users)); } catch (e) {} }
     function updateBadges() {
       const d = events.filter(o => calcTotals(o).balance > 0).length;
       document.getElementById('badge-events-count').textContent = events.length;
@@ -798,7 +758,7 @@
         }
       } catch (e) {}
       sbClient = null;
-      badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Local Mode`;
+      badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span> Offline`;
       return false;
     }
     function eventToRow(o) {
@@ -814,23 +774,20 @@
     function rowToQuote(r) {
       return { id: r.id, quoteDate: r.quote_date || todayISO(), validUntil: r.valid_until || '', customerName: r.customer_name || '', phone: r.customer_phone || '', eventType: r.event_type || 'Wedding', eventDate: r.event_date || '', venue: r.event_location || '', notes: r.notes || '', discount: Number(r.discount) || 0, items: Array.isArray(r.items) ? r.items : [] };
     }
+
+    // Fetch only non-sensitive fields for displaying Registered Users list
     async function syncFetchUsers() {
       if (!sbClient) return;
       try {
-        const { data, error } = await sbClient.from('svde_users').select('username, password, role, full_name');
-        if (!error && Array.isArray(data) && data.length) {
-          data.forEach(ru => { const i = users.findIndex(lu => String(lu.username).toLowerCase() === String(ru.username).toLowerCase()); if (i !== -1) users[i] = ru; else users.push(ru); });
-          saveLocalUsers();
-        }
+        const { data, error } = await sbClient.from('svde_users').select('username, role, full_name');
+        if (!error && Array.isArray(data)) { users = data; renderUsersList(); }
       } catch (e) {}
     }
     async function syncUpsertUser(u) {
-      const i = users.findIndex(x => String(x.username).toLowerCase() === String(u.username).toLowerCase());
-      if (i !== -1) users[i] = u; else users.push(u);
-      saveLocalUsers();
       if (!sbClient) return { ok: false, error: 'Supabase not connected.' };
       try {
         const { error } = await sbClient.from('svde_users').upsert({ username: u.username, password: u.password, role: u.role || 'staff', full_name: u.full_name || u.username, updated_at: new Date().toISOString() }, { onConflict: 'username' });
+        if (!error) await syncFetchUsers();
         return error ? { ok: false, error: error.message } : { ok: true };
       } catch (e) { return { ok: false, error: e.message || 'Network error' }; }
     }
@@ -839,24 +796,24 @@
       const badge = document.getElementById('sync-status-badge');
       try {
         const { data, error } = await sbClient.from('svde_photo_orders').select('*').order('created_at', { ascending: false });
-        if (error) { badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Local`; return; }
-        if (Array.isArray(data)) { events = data.map(rowToEvent); saveLocalEvents(); badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Synced`; renderEvents(); renderDues(); renderReports(); }
-      } catch (e) { badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Local`; }
+        if (error) { badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Error`; return; }
+        if (Array.isArray(data)) { events = data.map(rowToEvent); updateBadges(); badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Synced`; renderEvents(); renderDues(); renderReports(); }
+      } catch (e) { badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Offline`; }
     }
     async function syncUpsertEvent(o) {
-      saveLocalEvents(); if (!sbClient) return;
+      updateBadges(); if (!sbClient) return showToast('Supabase not connected.', 'error');
       try { const { error } = await sbClient.from('svde_photo_orders').upsert(eventToRow(o), { onConflict: 'id' }); if (error) showToast(`Supabase save error: ${error.message}`, 'error'); } catch (e) { showToast(`Supabase error: ${e.message}`, 'error'); }
     }
-    async function syncDeleteEvent(id) { saveLocalEvents(); if (!sbClient) return; try { await sbClient.from('svde_photo_orders').delete().eq('id', id); } catch (e) {} }
+    async function syncDeleteEvent(id) { updateBadges(); if (!sbClient) return; try { await sbClient.from('svde_photo_orders').delete().eq('id', id); } catch (e) {} }
     async function syncFetchQuotes() {
       if (!sbClient) return;
-      try { const { data, error } = await sbClient.from('svde_quotations').select('*').order('created_at', { ascending: false }); if (!error && Array.isArray(data)) { quotes = data.map(rowToQuote); saveLocalQuotes(); renderQuotes(); } } catch (e) {}
+      try { const { data, error } = await sbClient.from('svde_quotations').select('*').order('created_at', { ascending: false }); if (!error && Array.isArray(data)) { quotes = data.map(rowToQuote); updateBadges(); renderQuotes(); } } catch (e) {}
     }
     async function syncUpsertQuote(q) {
-      saveLocalQuotes(); if (!sbClient) return;
+      updateBadges(); if (!sbClient) return showToast('Supabase not connected.', 'error');
       try { const { error } = await sbClient.from('svde_quotations').upsert(quoteToRow(q), { onConflict: 'id' }); if (error) showToast(`Quotation Supabase error: ${error.message}`, 'error'); } catch (e) { showToast(`Supabase error: ${e.message}`, 'error'); }
     }
-    async function syncDeleteQuote(id) { saveLocalQuotes(); if (!sbClient) return; try { await sbClient.from('svde_quotations').delete().eq('id', id); } catch (e) {} }
+    async function syncDeleteQuote(id) { updateBadges(); if (!sbClient) return; try { await sbClient.from('svde_quotations').delete().eq('id', id); } catch (e) {} }
     async function syncFetchSettings() {
       if (!sbClient) return;
       try {
@@ -864,16 +821,16 @@
         if (error || !Array.isArray(data)) return;
         let p1 = currentStudioPhone, p2 = currentStudioPhone2, em = currentStudioEmail;
         data.forEach(row => {
-          if (row.key === 'upi_id' && row.value) saveUpiId(row.value);
+          if (row.key === 'upi_id' && row.value) setUpiId(row.value);
           if (row.key === 'studio_phone_1' && row.value) p1 = row.value;
           if (row.key === 'studio_phone_2' && row.value !== undefined) p2 = row.value;
           if (row.key === 'studio_email' && row.value !== undefined) em = row.value;
           if (row.key === 'profile_pic_url' && row.value) applyProfilePic(row.value);
           if (row.key === 'package_presets' && row.value) {
-            try { const parsed = JSON.parse(row.value); if (Array.isArray(parsed)) { PACKAGE_PRESETS = parsed; saveLocalPresets(); } } catch (e) {}
+            try { const parsed = JSON.parse(row.value); if (Array.isArray(parsed)) { PACKAGE_PRESETS = parsed; applyPresetsUI(); } } catch (e) {}
           }
         });
-        saveStudioContact(p1, p2, em);
+        setStudioContact(p1, p2, em);
       } catch (e) {}
     }
     async function syncUpsertSetting(key, value) {
@@ -908,10 +865,18 @@
       initApp();
     }
     function checkAuth() {
-      loadLocalCache(); initSupabase();
-      const raw = localStorage.getItem(K_AUTH) || sessionStorage.getItem(K_AUTH);
-      if (raw) { try { currentUser = JSON.parse(raw); } catch (e) { currentUser = { username: 'admin', role: 'admin', full_name: 'Studio Admin' }; } showDashboard(); }
-      else { document.getElementById('login-screen').classList.remove('hidden'); document.getElementById('main-app').classList.add('hidden'); if (sbClient) { syncFetchUsers(); syncFetchSettings(); } }
+      clearLegacyLocalStorage();
+      initSupabase();
+      const raw = sessionStorage.getItem(K_AUTH);
+      if (raw) {
+        try { currentUser = JSON.parse(raw); } catch (e) { currentUser = null; }
+      }
+      if (currentUser && currentUser.username) showDashboard();
+      else {
+        document.getElementById('login-screen').classList.remove('hidden');
+        document.getElementById('main-app').classList.add('hidden');
+        if (sbClient) syncFetchSettings();
+      }
     }
     document.getElementById('toggle-login-pwd').addEventListener('click', () => {
       const inp = document.getElementById('login-password'), ic = document.querySelector('#toggle-login-pwd i');
@@ -921,22 +886,29 @@
     document.getElementById('login-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const u = document.getElementById('login-username').value.trim(), p = document.getElementById('login-password').value.trim();
-      document.getElementById('login-error').classList.add('hidden');
-      let m = users.find(x => String(x.username).toLowerCase() === u.toLowerCase() && String(x.password) === p);
-      if (!m && sbClient) {
-        try {
-          const { data } = await sbClient.from('svde_users').select('username, password, role, full_name').eq('username', u).maybeSingle();
-          if (data && String(data.password) === p) { m = data; const i = users.findIndex(x => String(x.username).toLowerCase() === String(data.username).toLowerCase()); if (i !== -1) users[i] = data; else users.push(data); saveLocalUsers(); }
-        } catch (err) {}
+      const errEl = document.getElementById('login-error');
+      errEl.classList.add('hidden');
+      if (!sbClient) { showToast('Supabase not connected.', 'error'); return; }
+      try {
+        const { data, error } = await sbClient.from('svde_users')
+          .select('username, role, full_name, password')
+          .eq('username', u)
+          .maybeSingle();
+        if (!error && data && String(data.password) === p) {
+          currentUser = { username: data.username, role: data.role || 'admin', full_name: data.full_name || data.username };
+          try { sessionStorage.setItem(K_AUTH, JSON.stringify(currentUser)); } catch (e) {}
+          document.getElementById('login-password').value = '';
+          showDashboard();
+          showToast(`Welcome back, ${currentUser.full_name}!`);
+        } else {
+          errEl.classList.remove('hidden');
+        }
+      } catch (err) {
+        errEl.classList.remove('hidden');
       }
-      if (m) {
-        currentUser = { username: m.username, role: m.role || 'admin', full_name: m.full_name || m.username };
-        try { localStorage.setItem(K_AUTH, JSON.stringify(currentUser)); sessionStorage.setItem(K_AUTH, JSON.stringify(currentUser)); } catch (e) {}
-        document.getElementById('login-password').value = ''; showDashboard(); showToast(`Welcome back, ${currentUser.full_name}!`);
-      } else document.getElementById('login-error').classList.remove('hidden');
     });
     document.getElementById('logout-btn').addEventListener('click', () => {
-      try { localStorage.removeItem(K_AUTH); sessionStorage.removeItem(K_AUTH); } catch (e) {}
+      try { sessionStorage.removeItem(K_AUTH); } catch (e) {}
       currentUser = null;
       document.getElementById('main-app').classList.add('hidden');
       document.getElementById('login-screen').classList.remove('hidden');
@@ -945,7 +917,7 @@
 
     let otpSentViaSupabase = false;
     function openForgotPwdModal() {
-      const c = loadStudioContact();
+      const c = getStudioContact();
       document.getElementById('fp-username').value = document.getElementById('login-username').value.trim() || 'admin';
       document.getElementById('fp-email').value = c.email || DEFAULT_STUDIO_EMAIL;
       document.getElementById('fp-otp-input').value = ''; document.getElementById('fp-new-pwd').value = '';
@@ -958,10 +930,11 @@
       const uname = document.getElementById('fp-username').value.trim(), email = document.getElementById('fp-email').value.trim().toLowerCase();
       const errEl = document.getElementById('fp-error'), hintEl = document.getElementById('fp-otp-hint'), btn = document.getElementById('fp-send-otp-btn');
       errEl.classList.add('hidden'); hintEl.classList.add('hidden');
-      if (!users.find(u => String(u.username).toLowerCase() === uname.toLowerCase())) { errEl.textContent = 'Username not found.'; errEl.classList.remove('hidden'); return; }
-      const saved = String(loadStudioContact().email || DEFAULT_STUDIO_EMAIL).trim().toLowerCase();
-      if (!email || email !== saved) { errEl.textContent = `OTP can only be sent to ${saved}.`; errEl.classList.remove('hidden'); return; }
       if (!sbClient) { errEl.textContent = 'Supabase connection is not available.'; errEl.classList.remove('hidden'); return; }
+      const { data: uRow } = await sbClient.from('svde_users').select('username').eq('username', uname).maybeSingle();
+      if (!uRow) { errEl.textContent = 'Username not found.'; errEl.classList.remove('hidden'); return; }
+      const saved = String(getStudioContact().email || DEFAULT_STUDIO_EMAIL).trim().toLowerCase();
+      if (!email || email !== saved) { errEl.textContent = `OTP can only be sent to ${saved}.`; errEl.classList.remove('hidden'); return; }
       const old = btn.textContent; btn.disabled = true; btn.textContent = 'Sending...';
       try {
         const { error } = await sbClient.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
@@ -977,7 +950,7 @@
       const errEl = document.getElementById('fp-error'), btn = document.getElementById('fp-reset-submit-btn');
       errEl.classList.add('hidden');
       if (!otpSentViaSupabase || otp.length < 6 || !newPwd) { errEl.textContent = 'Please verify OTP and enter a new password.'; errEl.classList.remove('hidden'); return; }
-      const m = users.find(u => String(u.username).toLowerCase() === uname.toLowerCase());
+      const { data: m } = await sbClient.from('svde_users').select('username, role, full_name').eq('username', uname).maybeSingle();
       if (!m) { errEl.textContent = 'Username not found.'; errEl.classList.remove('hidden'); return; }
       btn.disabled = true; btn.textContent = 'Verifying...';
       try {
@@ -986,7 +959,7 @@
         const res = await syncUpsertUser({ ...m, password: newPwd });
         otpSentViaSupabase = false; closeForgotPwdModal();
         document.getElementById('login-username').value = m.username; document.getElementById('login-password').value = '';
-        showToast(res.ok ? 'Password reset & synced!' : 'Saved locally.');
+        showToast(res.ok ? 'Password reset & synced!' : `Error: ${res.error}`, res.ok ? 'success' : 'error');
       } catch (err) { errEl.textContent = 'Verification failed.'; errEl.classList.remove('hidden'); }
       finally { btn.disabled = false; btn.textContent = 'Reset Password'; }
     });
@@ -1006,7 +979,7 @@
     document.querySelectorAll('.nav-tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
 
     function openUserModal() {
-      const c = loadStudioContact();
+      const c = getStudioContact();
       document.getElementById('setting-upi-id').value = getUpiId();
       document.getElementById('setting-studio-phone').value = c.phone1;
       document.getElementById('setting-studio-phone2').value = c.phone2;
@@ -1041,9 +1014,9 @@
       document.getElementById('pm-name').focus();
     }
     async function deletePreset(i) {
-      PACKAGE_PRESETS.splice(i, 1); saveLocalPresets();
+      PACKAGE_PRESETS.splice(i, 1); applyPresetsUI();
       const res = await syncUpsertSetting('package_presets', JSON.stringify(PACKAGE_PRESETS));
-      showToast(res.ok ? 'Preset removed & synced!' : 'Preset removed locally.');
+      showToast(res.ok ? 'Preset removed & synced!' : `Error: ${res.error}`, res.ok ? 'success' : 'error');
     }
     document.getElementById('preset-manage-form').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -1054,42 +1027,42 @@
       if (idx >= 0 && idx < PACKAGE_PRESETS.length) PACKAGE_PRESETS[idx] = { name, rate };
       else PACKAGE_PRESETS.push({ name, rate });
       document.getElementById('pm-edit-idx').value = '-1'; document.getElementById('pm-name').value = ''; document.getElementById('pm-rate').value = ''; document.getElementById('pm-submit-btn').textContent = 'Add';
-      saveLocalPresets();
+      applyPresetsUI();
       const res = await syncUpsertSetting('package_presets', JSON.stringify(PACKAGE_PRESETS));
-      showToast(res.ok ? (idx >= 0 ? 'Package updated & synced!' : 'Package added & synced!') : 'Saved locally.');
+      showToast(res.ok ? (idx >= 0 ? 'Package updated & synced!' : 'Package added & synced!') : `Error: ${res.error}`, res.ok ? 'success' : 'error');
     });
     document.getElementById('reset-presets-btn').addEventListener('click', async () => {
-      PACKAGE_PRESETS = [...DEFAULT_PACKAGE_PRESETS]; saveLocalPresets();
-      await syncUpsertSetting('package_presets', JSON.stringify(PACKAGE_PRESETS));
-      showToast('Default presets restored!');
+      PACKAGE_PRESETS = [...DEFAULT_PACKAGE_PRESETS]; applyPresetsUI();
+      const res = await syncUpsertSetting('package_presets', JSON.stringify(PACKAGE_PRESETS));
+      showToast(res.ok ? 'Default presets restored & synced!' : `Error: ${res.error}`, res.ok ? 'success' : 'error');
     });
 
     document.getElementById('upi-save-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const v = document.getElementById('setting-upi-id').value.trim(); if (!v) return showToast('Enter a valid UPI ID.', 'error');
-      const s = saveUpiId(v);
+      const s = setUpiId(v);
       const r = await syncUpsertSetting('upi_id', s);
-      showToast(r.ok ? `UPI ID saved: ${s}` : 'Saved locally.');
+      showToast(r.ok ? `UPI ID saved: ${s}` : `Error: ${r.error}`, r.ok ? 'success' : 'error');
     });
     document.getElementById('phone-save-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const p1 = document.getElementById('setting-studio-phone').value.trim(), p2 = document.getElementById('setting-studio-phone2').value.trim(), em = document.getElementById('setting-studio-email').value.trim();
       if (!p1) return showToast('Enter at least one mobile number.', 'error');
-      const s = saveStudioContact(p1, p2, em);
+      const s = setStudioContact(p1, p2, em);
       const r = await syncUpsertSetting('studio_phone_1', s.phone1); await syncUpsertSetting('studio_phone_2', s.phone2); await syncUpsertSetting('studio_email', s.email);
-      showToast(r.ok ? 'Contact details saved!' : 'Saved locally.');
+      showToast(r.ok ? 'Contact details saved!' : `Error: ${r.error}`, r.ok ? 'success' : 'error');
     });
     document.getElementById('change-pwd-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const n = document.getElementById('cp-new-password').value.trim(), c = document.getElementById('cp-confirm-password').value.trim();
       if (!n || n !== c) return showToast('Passwords do not match.', 'error');
-      const ex = users.find(u => String(u.username).toLowerCase() === String(currentUser.username).toLowerCase());
-      const r = await syncUpsertUser(ex ? { ...ex, password: n } : { username: currentUser.username, password: n, role: 'admin', full_name: currentUser.full_name });
+      const r = await syncUpsertUser({ username: currentUser.username, password: n, role: currentUser.role || 'admin', full_name: currentUser.full_name || currentUser.username });
       document.getElementById('cp-new-password').value = ''; document.getElementById('cp-confirm-password').value = '';
-      showToast(r.ok ? 'Password updated!' : 'Saved locally.');
+      showToast(r.ok ? 'Password updated in Supabase!' : `Error: ${r.error}`, r.ok ? 'success' : 'error');
     });
     function renderUsersList() {
-      document.getElementById('um-users-list').innerHTML = users.map(u => `
+      const box = document.getElementById('um-users-list'); if (!box) return;
+      box.innerHTML = users.map(u => `
         <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs">
           <div><span class="font-bold text-slate-900">${escapeHtml(u.username)}</span><span class="text-slate-500"> &bull; ${escapeHtml(u.full_name || '')}</span></div>
           <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${u.role === 'admin' ? 'bg-indigo-100 text-indigo-800' : 'bg-slate-200 text-slate-700'}">${escapeHtml(u.role || 'staff')}</span>
@@ -1097,7 +1070,7 @@
     }
 
     document.getElementById('export-backup-btn').addEventListener('click', () => {
-      const b = new Blob([JSON.stringify({ app: STUDIO_NAME, version: 'v5', exportedAt: new Date().toISOString(), upiId: getUpiId(), presets: PACKAGE_PRESETS, events, quotes, users }, null, 2)], { type: 'application/json' });
+      const b = new Blob([JSON.stringify({ app: STUDIO_NAME, version: 'v5', exportedAt: new Date().toISOString(), upiId: getUpiId(), presets: PACKAGE_PRESETS, events, quotes }, null, 2)], { type: 'application/json' });
       const u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = `svde-backup-${todayISO()}.json`; a.click(); URL.revokeObjectURL(u);
       showToast('JSON Backup downloaded!');
     });
@@ -1109,13 +1082,15 @@
         try {
           const p = JSON.parse(ev.target.result), impEv = Array.isArray(p) ? p : (Array.isArray(p.events) ? p.events : null);
           if (!impEv) return showToast('Invalid JSON.', 'error');
-          if (p.upiId) saveUpiId(p.upiId);
-          if (Array.isArray(p.presets) && p.presets.length) { PACKAGE_PRESETS = p.presets; saveLocalPresets(); }
-          if (Array.isArray(p.quotes)) { p.quotes.forEach(q => { if (q && q.id) { const i = quotes.findIndex(x => x.id === q.id); if (i !== -1) quotes[i] = q; else quotes.push(q); } }); saveLocalQuotes(); }
-          impEv.forEach(o => { if (o && o.id) { const i = events.findIndex(x => x.id === o.id); if (i !== -1) events[i] = o; else events.push(o); } });
-          saveLocalEvents();
-          if (sbClient) { try { await sbClient.from('svde_photo_orders').upsert(impEv.filter(x => x && x.id).map(eventToRow), { onConflict: 'id' }); } catch (err) {} }
-          renderEvents(); renderQuotes(); renderDues(); renderReports();
+          if (p.upiId) { setUpiId(p.upiId); await syncUpsertSetting('upi_id', p.upiId); }
+          if (Array.isArray(p.presets) && p.presets.length) { PACKAGE_PRESETS = p.presets; applyPresetsUI(); await syncUpsertSetting('package_presets', JSON.stringify(PACKAGE_PRESETS)); }
+          if (Array.isArray(p.quotes) && sbClient) {
+            try { await sbClient.from('svde_quotations').upsert(p.quotes.filter(x => x && x.id).map(quoteToRow), { onConflict: 'id' }); } catch (err) {}
+          }
+          if (sbClient) {
+            try { await sbClient.from('svde_photo_orders').upsert(impEv.filter(x => x && x.id).map(eventToRow), { onConflict: 'id' }); } catch (err) {}
+          }
+          await syncFetchEvents(); await syncFetchQuotes();
           showToast(`Imported ${impEv.length} event(s)!`);
         } catch (err) { showToast('Failed to read JSON.', 'error'); } finally { e.target.value = ''; }
       };
@@ -1486,7 +1461,7 @@
     document.getElementById('report-all-btn').addEventListener('click', () => { repMonth = ''; document.getElementById('report-month').value = ''; renderReports(); });
 
     function initApp() {
-      loadUpiId(); loadProfilePic(); loadPackagePresets(); updateStudioContactDOM(); updateBadges();
+      updateStudioContactDOM(); updateBadges();
       if (!initialized) {
         renderPresets(); renderQuotePresets();
         document.getElementById('report-month').value = repMonth;
